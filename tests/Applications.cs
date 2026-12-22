@@ -20,6 +20,28 @@ internal static partial class Program
             && Inventory.LocalPath(@"C:\x\..\y") == "", "Dependencies and unsafe paths excluded");
         Check(Msi.UniqueRoot(sample, [sample]) && !Msi.UniqueRoot(sample, [sample, sample with { Id = "shared" }])
             && !Msi.UniqueRoot(sample with { Location = Environment.SystemDirectory }, []), "Unique vs shared and system paths");
+        var temp = Directory.CreateTempSubdirectory("CrystalisAudit-");
+        var probe = installed with { Name = temp.Name, Location = temp.FullName };
+        var cache = temp.CreateSubdirectory("Cache");
+        var file = Path.Combine(cache.FullName, "keep.txt");
+        try
+        {
+            File.WriteAllText(file, "protected");
+            var audit = RemovalAudit.Inspect(probe);
+            Check(audit != null && audit.Contains(cache.FullName) && File.ReadAllText(file) == "protected",
+                "Audit reports cache without modifying files");
+            Check(RemovalAudit.Paths(probe with { Kind = PackageKind.Store, Family = "Demo_123" })
+                .Any(p => p.EndsWith(@"Packages\Demo_123\LocalCache")), "Audit Store family cache");
+            Check(!RemovalAudit.Paths(probe with { Name = @"..\Other" }).Any(p => p.Contains("..")),
+                "Ignore invalid app folder names");
+        }
+        finally
+        {
+            File.Delete(file);
+            cache.Delete();
+            temp.Delete();
+        }
+        Check(RemovalAudit.Inspect(probe) == null, "Audit detects clean removal");
         var catalog = Inventory.Load(default).GetAwaiter().GetResult();
         Console.WriteLine(string.Join(", ", catalog.Apps.GroupBy(a => a.Kind).Select(g => $"{g.Key} {g.Count()}")));
         foreach (var issue in catalog.Issues) Console.WriteLine(issue);
@@ -36,7 +58,7 @@ internal static partial class Program
         {
             var info = desktop.StartInfo();
             if (info.UseShellExecute || !info.ArgumentList.SequenceEqual(new[] { "uninstall", "--product-code", desktop.Code,
-                "--scope", desktop.Scope, "--exact", "--interactive", "--disable-interactivity" }))
+                "--scope", desktop.Scope, "--exact", "--silent", "--accept-source-agreements", "--disable-interactivity" }))
                 throw new Exception("WinGet arguments");
         }
         Check(true, "Registered desktop removal plans use scoped product codes");

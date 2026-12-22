@@ -55,7 +55,7 @@ internal static class Store
                 if (!$title -and $label -and $label -notlike 'ms-resource:*') { $title = $label }
             } catch { }
             if (!$title) { $title = $pkg.Name }
-            [pscustomobject]@{Name=$title; PackageFullName=$pkg.PackageFullName; Publisher=$publisher
+            [pscustomobject]@{Name=$title; PackageFullName=$pkg.PackageFullName; Family=$pkg.PackageFamilyName; Publisher=$publisher
                 InstallLocation=$pkg.InstallLocation; Version=$pkg.Version; Icon=$icon}
         })
         ConvertTo-Json -Compress -InputObject $apps
@@ -109,7 +109,7 @@ internal static class Store
             string path = Inventory.LocalPath(Get("InstallLocation"));
             token.ThrowIfCancellationRequested();
             return new InstalledApp(Get("PackageFullName"), name, Get("Publisher"),
-                Get("Version"), path, Logo(path, Get("Icon")), PayloadSize(path, token), null, PackageKind.Store);
+                Get("Version"), path, Logo(path, Get("Icon")), PayloadSize(path, token), null, PackageKind.Store, Family: Get("Family"));
         }).Where(a => Inventory.IsApplication(a.Name)).ToArray();
     }
 

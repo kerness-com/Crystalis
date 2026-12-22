@@ -35,7 +35,7 @@ internal sealed record DesktopPackage(string Code, string Scope, string Registra
             StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8
         };
         foreach (var arg in new[] { "uninstall", "--product-code", Code, "--scope", Scope, "--exact",
-            "--interactive", "--disable-interactivity" })
+            "--silent", "--accept-source-agreements", "--disable-interactivity" })
             info.ArgumentList.Add(arg);
         return info;
     }

@@ -94,18 +94,22 @@ public partial class MainWindow
             var result = await Task.Run(() => Removal.Run(app));
             if (result.Removed) done++;
             if (result.Restart) issues.Add(app.Name + T(" — restart required.", " — требуется перезапуск."));
-            if (result.Remaining != null && result.Issue == null) issues.Add(T("Folder preserved — ", "Папка сохранена — ") + result.Remaining);
+            if (result.Remaining != null)
+                issues.Add(app.Name + T(" — possible leftovers or unchecked paths", " — возможные остатки или непроверенные пути")
+                    + "\n" + result.Remaining);
             if (result.Issue != null)
             {
-                var status = result.Removed ? T("Removed, folder retained", "Удалено, папка сохранена") : T("Removal failed", "Ошибка удаления");
-                issues.Add($"{app.Name} — {status}\n{result.Issue}" +
-                    (result.Remaining == null ? "" : "\n" + result.Remaining));
+                var status = result.Removed ? T("Removed, cleanup incomplete", "Удалено, очистка не завершена") : T("Removal failed", "Ошибка удаления");
+                issues.Add($"{app.Name} — {status}\n{result.Issue}");
             }
         }
         if (done < apps.Length)
             issues.Add(T("Close running apps and check Windows permissions. If WinGet is unavailable, use Installed apps in Windows Settings.",
                 "Закройте приложения и проверьте права доступа. Если WinGet недоступен, откройте список приложений в параметрах Windows."));
-        return Report(done, apps.Length, issues, T("Uninstalled", "Удалено"));
+        var report = Report(done, apps.Length, issues, T("Uninstalled", "Удалено"));
+        return issues.Count == 0 ? (report.Item1, report.Item2 + T(
+            "\nQuick check found no leftovers in the paths checked.",
+            "\nБыстрая проверка не нашла остатков по проверенным путям.")) : report;
     }
 
     private static (Level, string) Report(int done, int total, List<string> issues, string title) =>

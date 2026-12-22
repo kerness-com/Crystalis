@@ -7,7 +7,7 @@ namespace Crystalis.Applications;
 
 internal enum PackageKind { Unverified, Msi, Store, WinGet }
 internal record InstalledApp(string Id, string Name, string Publisher, string Version, string Location,
-    string IconPath, long? Size, DateTime? Installed, PackageKind Kind, DesktopPackage? Desktop = null)
+    string IconPath, long? Size, DateTime? Installed, PackageKind Kind, DesktopPackage? Desktop = null, string? Family = null)
 {
     public bool CanRemove => Kind is PackageKind.Msi or PackageKind.Store || Kind == PackageKind.WinGet && Desktop != null;
 }

@@ -71,7 +71,14 @@ internal static class Removal
     public static async Task<RemovalResult> Run(InstalledApp approved)
     {
         bool removed = false, restart = false;
-        string? remaining = null;
+        RemovalResult Audited(string? issue = null)
+        {
+            try { return new(approved, true, restart, issue, RemovalAudit.Inspect(approved)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+            {
+                return new(approved, true, restart, issue ?? ex.Message, null);
+            }
+        }
         try
         {
             if (!approved.CanRemove) throw new InvalidOperationException(approved.Name);
@@ -79,7 +86,7 @@ internal static class Removal
             {
                 await CloseRunning(approved, []).ConfigureAwait(false);
                 await Store.Remove(approved).ConfigureAwait(false);
-                return new(approved, true, false, null, null);
+                return Audited();
             }
 
             var catalog = Inventory.Desktop(default);
@@ -93,9 +100,10 @@ internal static class Removal
                 await CloseRunning(current, catalog.Apps).ConfigureAwait(false);
                 restart = await desktop.Remove().ConfigureAwait(false);
                 var after = Inventory.Desktop(default);
-                if (!restart && (after.Issues.Count != 0 || after.Apps.Any(a => a.Id == approved.Id)))
+                if (!restart && (after.Issues.Count != 0 || after.Apps.Any(a => a.Id == approved.Id ||
+                    a.Desktop?.Code == desktop.Code && a.Desktop.Scope == desktop.Scope)))
                     throw new IOException("Could not verify removal of " + approved.Name);
-                return new(approved, true, restart, null, Directory.Exists(current.Location) ? current.Location : null);
+                return Audited();
             }
             var candidate = catalog.Issues.Count == 0 ? Msi.EmptyFolderCandidate(current, catalog.Apps) : null;
             DirectoryStamp? identity = null;
@@ -114,17 +122,12 @@ internal static class Removal
                 {
                     var attributes = File.GetAttributes(current.Location);
                     if (candidate != null && identity.HasValue && (attributes & FileAttributes.ReparsePoint) == 0)
-                    {
-                        remaining = candidate;
                         VerifiedFile.RemoveEmptyDirectory(candidate, identity.Value);
-                        remaining = null;
-                    }
-                    else remaining = current.Location;
                 }
                 catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException) { }
             }
-            return new(approved, true, restart, null, remaining);
+            return Audited();
         }
-        catch (Exception ex) { return new(approved, removed, restart, ex.Message, remaining); }
+        catch (Exception ex) { return removed ? Audited(ex.Message) : new(approved, false, restart, ex.Message, null); }
     }
 }
