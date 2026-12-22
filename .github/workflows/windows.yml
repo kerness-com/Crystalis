@@ -23,7 +23,7 @@ jobs:
       - run: rustup default stable-x86_64-pc-windows-msvc
       - run: dotnet build Crystalis.sln -c Release
       - run: .\build.bat
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Crystalis-win-x64
           path: dist/Crystalis.exe
