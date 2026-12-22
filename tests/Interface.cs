@@ -61,7 +61,10 @@ internal static partial class Program
         for (int i = 0; i < 65; i++) mini.Record(i, null, 62);
         Check(Descendants(mini).OfType<System.Windows.Shapes.Polyline>().First().Points.Count == 60, "Widget history");
         Capture(mini,"widget");
-        mini.Close();
+        Check(ReferenceEquals(mini.Tag,app.FindResource("WidgetScene")) && mini.Tag != app.FindResource("ThemeScene"),
+            "Dedicated widget artwork");
+        Click(Descendants(mini).OfType<Button>().Single());
+        Check(!mini.IsVisible, "Close widget from header");
         var menu = window.CreateTrayMenu();
         menu.Left = -10000;
         menu.ShowActivated = false;

@@ -93,44 +93,71 @@ internal static partial class Themes
     internal static (Color, Color) Lake(DrawingContext d, double hour)
     {
         double altitude = Math.Sin((hour - 6) * Math.PI / 12);
-        double day = Math.Clamp((altitude + .32) / .85, 0, 1);
-        double dusk = Math.Exp(-18 * altitude * altitude);
-        Color sky = Mix(Parse("#111737"), Parse("#488AA7"), day);
-        Color edge = Mix(Mix(Parse("#555584"), Parse("#C5E6DE"), day), Parse("#FFB28E"), dusk);
+        double day = Math.Clamp((altitude + .3) / .93, 0, 1);
+        double dusk = Math.Exp(-12 * altitude * altitude);
+        Color sky = Mix(Parse("#101B40"), Parse("#588DB0"), day);
+        Color edge = Mix(Mix(Parse("#587898"), Parse("#B0DCD9"), day), Parse("#B3ACDA"), dusk);
+        Color light = Mix(Parse("#DAEBFF"), Parse("#F2FFF6"), day);
+        Color deep = Mix(Parse("#071631"), Parse("#163F55"), day);
         Brush Solid(Color color) => new SolidColorBrush(color);
-        d.DrawRectangle(new LinearGradientBrush(sky, edge, 90), null, new Rect(0,0,1200,490));
+        Brush Halo(Color color) => new RadialGradientBrush(color, Color.FromArgb(0,color.R,color.G,color.B));
+        const int horizon = 465;
+        d.DrawRectangle(new LinearGradientBrush(sky, edge, 90), null, new Rect(0,0,1200,horizon));
         var random = new Random(23);
-        for (int i = 0; i < 110; i++)
+        for (int i = 0; i < 90; i++)
         {
-            double r = random.NextDouble() * 1.4;
+            double radius = .35 + random.NextDouble() * .95;
             d.DrawEllipse(Solid(Color.FromArgb((byte)(160 * (1-day)), 239,243,255)), null,
-                new Point(random.Next(1200), random.Next(340)), r,r);
+                new Point(random.Next(1200), random.Next(280)), radius,radius);
         }
-        double x = 600 - Math.Cos((hour-6)*Math.PI/12)*405;
-        var orb = new Point(x, 394 - 254*Math.Abs(altitude));
-        var glow = new RadialGradientBrush(Parse("#FFDFAD"), Colors.Transparent) { Opacity = .36 };
-        d.DrawEllipse(glow, null, orb, 180,180);
-        d.DrawEllipse(Solid(Mix(Parse("#DEEAFF"), Parse("#FFEDCB"), day)), null, orb, 40,40);
-        for (int i = 0; i < 4; i++)
+
+        double x = 600 - Math.Cos((hour-6)*Math.PI/12)*345;
+        var orb = new Point(x, 260 - 115*Math.Abs(altitude));
+        d.PushOpacity(.45);
+        d.DrawEllipse(Halo(light), null, orb, 188,188);
+        d.Pop();
+        d.DrawEllipse(Solid(light), null, orb, 32,32);
+        for (int i = 0; i < 9; i++)
         {
-            var ridge = new StreamGeometry();
-            using (var g = ridge.Open())
+            d.PushOpacity(.17);
+            d.DrawEllipse(Halo(light),null,new Point(random.Next(1200),random.Next(170,320)),380,random.Next(8,24));
+            d.Pop();
+        }
+
+        // Reflect the same soft shorelines into the water, fading with distance.
+        var shores = new DrawingGroup();
+        using (var shore = shores.Open())
+        {
+            string[] outlines = [
+                "M0 278 C200 221 268 390 490 317 S739 309 822 320 S1030 237 1200 268",
+                "M0 313 C214 355 286 248 449 349 S797 383 925 331 S1092 351 1200 320",
+                "M0 299 C208 328 322 452 658 408 S1006 329 1200 368",
+                "M0 373 C231 393 368 467 737 435 S1027 381 1200 337"
+            ];
+            for (int i=0; i<outlines.Length; i++)
             {
-                g.BeginFigure(new Point(0,490), true, true);
-                for (int j = 0; j <= 1200; j += 10)
-                    g.LineTo(new Point(j, 306 + 42*i + 39*Math.Sin(j*.009+i*3) +
-                        23*Math.Cos(j*.021+i) + random.Next(6)), true, true);
-                g.LineTo(new Point(1200,490), true, true);
+                var fill = new LinearGradientBrush(Mix(edge,deep,.29+i*.2), Mix(edge,deep,.09+i*.18),90);
+                shore.DrawGeometry(fill,null,Geometry.Parse(outlines[i] + " V465 H0 Z"));
             }
-            d.DrawGeometry(Solid(Mix(edge, Parse("#091831"), .37+i*.18)), null, ridge);
         }
-        d.DrawRectangle(new LinearGradientBrush(Mix(edge,sky,.44), Mix(sky,Colors.Black,.6),90),
-            null, new Rect(0,490,1200,330));
-        var ripple = new Pen(Solid(Color.FromArgb(68,255,241,217)),1.6);
-        for (int i = 0; i < 145; i++)
+        d.DrawDrawing(shores);
+        d.DrawRectangle(new LinearGradientBrush(edge,deep,90),null,new Rect(0,horizon,1200,820-horizon));
+        d.PushOpacity(.32);
+        d.PushTransform(new ScaleTransform(1,-1,0,horizon));
+        d.DrawDrawing(shores);
+        d.Pop();
+        d.Pop();
+        d.PushOpacity(.35);
+        d.DrawEllipse(Halo(light),null,new Point(x,horizon),120,300);
+        d.DrawEllipse(Halo(light),null,new Point(600,horizon),750,32);
+        d.Pop();
+        for (int i=0; i<45; i++)
         {
-            double y = random.Next(490,820), left = x + (random.NextDouble()-.5)*(y-400)*.7;
-            d.DrawLine(ripple,new Point(left,y),new Point(left+random.Next(6,58),y));
+            double y = random.Next(horizon,805);
+            double w = random.Next(14,75);
+            d.PushOpacity(.08 + random.NextDouble()*.24);
+            d.DrawEllipse(Halo(light),null,new Point(x+random.Next(-65,65),y),w,1.6);
+            d.Pop();
         }
         return (sky, edge);
     }

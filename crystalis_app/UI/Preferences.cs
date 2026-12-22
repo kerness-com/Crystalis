@@ -104,6 +104,7 @@ internal static partial class Themes
             Application.Current.Resources["Scene.cave"]=Cavern.Image;
         }
         Application.Current.Resources["ThemeScene"] = Application.Current.FindResource("Scene." + SettingsKey);
+        Application.Current.Resources["WidgetScene"] = WidgetScene(SettingsKey, palette);
         foreach (var property in typeof(Palette).GetProperties())
         {
             if (property.Name == "Title") continue;
@@ -136,7 +137,3 @@ internal static partial class Themes
         resources["GlassHeader"] = header;
     }
 }
-
-
-
-

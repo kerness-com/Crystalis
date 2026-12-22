@@ -16,7 +16,6 @@ public partial class MainWindow
 
     private void UpdateMeters()
     {
-        caveMotion?.SetLoad(Math.Max(cpu ?? 0, gpu?.Overall ?? 0));
         Cpu.Text = "CPU  " + Percent(cpu);
         Gpu.Text = "GPU  " + Percent(gpu?.Overall);
         Ram.Text = "RAM  " + Percent(ram);
@@ -275,11 +274,3 @@ public partial class MainWindow
         Render();
     }
 }
-
-
-
-
-
-
-
-

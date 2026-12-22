@@ -122,29 +122,36 @@ internal sealed class MiniMonitor : Window
         Topmost = true;
         AllowsTransparency = true;
         Background = Brushes.Transparent;
-        Width = 280;
-        Height = 158;
+        Width = 312;
+        Height = 190;
         Left = SystemParameters.WorkArea.Right - Width - 18;
         Top = SystemParameters.WorkArea.Bottom - Height - 18;
-        var image = new ImageBrush { Stretch = Stretch.UniformToFill, Opacity = .86 };
-        SetResourceReference(TagProperty,"ThemeScene");
+        var image = new ImageBrush { Stretch = Stretch.UniformToFill };
+        SetResourceReference(TagProperty,"WidgetScene");
         System.Windows.Data.BindingOperations.SetBinding(image,ImageBrush.ImageSourceProperty,
             new System.Windows.Data.Binding("Tag") { Source = this });
-        var box = new Border { Background = image, CornerRadius = new(16) };
+        var stack = new StackPanel();
+        var box = new Border { Child = stack, CornerRadius = new(16) };
+        box.SetResourceReference(Border.BackgroundProperty,"Panel");
         Content = box;
-        var stack = new StackPanel { Margin = new(14,8,14,8) };
-        box.Child = new Border { CornerRadius = new(16), Background = new SolidColorBrush(Color.FromArgb(155,4,9,20)), Child = stack };
-        var close = new Button { Content = "×", HorizontalAlignment = HorizontalAlignment.Right, Style = (Style)FindResource("Plain") };
+        var header = new Grid { Height = 76 };
+        var drag = new Border { Background = image, CornerRadius = new(16,16,0,0),
+            Child = new TextBlock { Text = "Crystalis", Margin = new(16,0,0,0), FontSize = 18,
+                Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.Bold } };
+        drag.MouseLeftButtonDown += (_,e) => { e.Handled = true; DragMove(); };
+        header.Children.Add(drag);
+        var close = new Button { Width = 32, Height = 32, Margin = new(0,8,8,0), Padding = new(0),
+            HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
+            Content = new VectorIcon { Kind = Symbol.Close, Width = 16, Height = 16 } };
         close.Click += (_,_) => Close();
-        var header = new Grid();
-        header.Children.Add(new TextBlock { Text = "Crystalis", Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center, FontWeight = FontWeights.Bold });
         header.Children.Add(close);
         stack.Children.Add(header);
+        stack.Children.Add(new Border { Height = 5 });
         foreach (var brush in new[] { "Accent","Secondary","Good" })
         {
-            var row = new Grid { Height = 34 };
+            var row = new Grid { Height = 34, Margin = new(16,0,16,0) };
             var label = new TextBlock { Foreground = Brushes.White, VerticalAlignment = VerticalAlignment.Center };
-            var graph = new System.Windows.Shapes.Polyline { StrokeThickness = 1.8, Margin = new(94,3,0,3) };
+            var graph = new System.Windows.Shapes.Polyline { StrokeThickness = 1.8, Margin = new(120,3,0,3) };
             graph.SetResourceReference(System.Windows.Shapes.Shape.StrokeProperty,brush);
             row.Children.Add(label);
             row.Children.Add(graph);
@@ -152,7 +159,7 @@ internal sealed class MiniMonitor : Window
             meters.Add((label,graph));
         }
         Record(null,null,null);
-        MouseLeftButtonDown += (_,_) => DragMove();
+
     }
 
     internal void Record(double? cpu, double? gpu, double? ram)

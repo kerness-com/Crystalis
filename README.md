@@ -14,9 +14,9 @@
 
 Download **Crystalis.exe** and open it. The standalone build includes the .NET runtime. If you already have the .NET 8 Desktop Runtime for x64, you can use the [smaller ZIP](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis-Fast-win-x64.zip). Extract the entire folder before opening the executable.
 
-Open Settings (gear) to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. With animations enabled, Cave shifts crystal colors with CPU or GPU load. Custom samples a local photo or uses a two-color gradient. Keep the photo at its original path. Colors are adjusted for contrast.
+Open Settings (gear) to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. Custom samples a local photo or uses a two-color gradient. Keep the photo at its original path. Colors are adjusted for contrast.
 
-Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a draggable mini monitor with 60 samples, or Exit. Disable minimize-to-tray in Settings to keep the taskbar button. Closing the main window exits.
+Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a mini monitor with its own themed header (drag to move, click × to close) with 60 samples, or Exit. Disable minimize-to-tray in Settings to keep the taskbar button. Closing the main window exits.
 
 ## Find out what's slowing down your PC
 
