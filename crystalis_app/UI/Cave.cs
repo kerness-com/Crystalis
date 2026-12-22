@@ -100,30 +100,34 @@ internal sealed class Cave
         d.PushClip(new RectangleGeometry(Bounds));
         d.DrawDrawing((Drawing)Application.Current.FindResource("Cave.Gallery"));
 
-        // Sample along actual shelf edges, from the foreground to the far shore.
-        (Point A, Point B, double Size)[] shelves =
+        // Visible basalt edges in Cavern.xaml, ordered left to right. Keep each
+        // root clear of corners and do not use distant shelves hidden by the arch.
+        (Point A, Point B, double Size, double Position, uint Hue)[] shelves =
         [
-            (new(312,644), new(447,668), 89), (new(974,606), new(1088,588), 73),
-            (new(841,557), new(954,527), 58), (new(161,438), new(229,450), 61),
-            (new(146,692), new(278,709), 69), (new(774,692), new(912,663), 83),
-            (new(1014,469), new(1070,454), 47), (new(285,520), new(408,545), 48),
-            (new(388,481), new(487,495), 37), (new(969,754), new(1018,700), 54),
-            (new(174,557), new(247,576), 44)
+            (new(161,438), new(229,450), 54, .54, 0xE481FF),
+            (new(285,520), new(408,545), 65, .44, 0x5EB5FF),
+            (new(174,557), new(247,576), 41, .58, 0x45ECD8),
+            (new(312,644), new(447,668), 92, .58, 0xAE84FF),
+            (new(146,692), new(278,709), 78, .42, 0x4FD6FF),
+            (new(1014,469), new(1070,454), 46, .47, 0x63EAFF),
+            (new(841,557), new(954,527), 59, .38, 0x9F8CFF),
+            (new(974,606), new(1088,588), 82, .51, 0xFF79B9),
+            (new(774,692), new(912,663), 68, .43, 0x57EED5),
+            (new(1018,700), new(1116,676), 86, .54, 0x879DFF)
         ];
-        rng.Shuffle(shelves.AsSpan(4, 7));
-        uint[] accents = [0x14EDC4, 0xA265FF, 0x27CBFF, 0xFF579F, 0x7774FF];
-        rng.Shuffle(accents);
-        int count = rng.Next(8, 11);
-        for (int i = 0; i < count; i++)
+        foreach (var (a,b,size,position,hue) in shelves)
         {
-            var (a, b, size) = shelves[i];
             var edge = b - a;
-            var root = a + edge * R(.25, .75);
+            var root = a + edge * (position + R(-.05,.05));
             double angle = Math.Atan2(edge.Y, edge.X) * 180 / Math.PI;
-            Cluster(d, root, size * R(.87, 1.06), angle + R(-7, 7), C(accents[i % accents.Length]));
+            // Reflected light follows the full shelf, including the rock below the seam.
+            Vector inward = new Vector(-edge.Y,edge.X) * (size / edge.Length);
+            Point crease = root + inward * .14;
+            Face(d, B(Tint(C(hue), .62, 125)), a, b, crease);
+            Face(d, B(Tint(C(hue), .46, 94)), a, crease, a + edge * .25 + inward * .43);
+            Face(d, B(Tint(C(hue), .38, 80)), crease, b, b - edge * .18 + inward * .28);
+            Cluster(d, root, size, angle, C(hue));
         }
-        double ceiling = R(.18, .82);
-        Cluster(d, new(639 - 60 * ceiling, 101 - 23 * ceiling), R(48, 62), 201, C(accents[2]));
         d.Pop();
     }
 
@@ -136,6 +140,9 @@ internal sealed class Cave
         var gems = Draw(g =>
         {
             g.PushTransform(transform);
+            g.PushClip(new RectangleGeometry(new Rect(-size, -size*1.2, size*2, size*1.2)));
+            Shard(g, -.28*size, -.53, size*R(.19,.32), size*.115, Pale(hue,.18));
+            Shard(g, .26*size, .45, size*R(.24,.39), size*.13, hue);
             double side = rng.Next(2) == 0 ? -1 : 1;
             Shard(g, side * size * .16, side * R(.32, .47), size * R(.64, .79),
                 size * .205, hue);
@@ -144,17 +151,9 @@ internal sealed class Cave
                     size * .155, hue);
             Shard(g, 0, R(-.06, .06), size, size * R(.28, .34), hue);
             g.Pop();
-        });
-
-        var lip = Draw(g =>
-        {
-            g.PushTransform(transform);
-            Point a = new(-size * .32, size * .05), b = new(-size * .18, -size * .055);
-            Point c = new(size * .17, -size * .035), e = new(size * .31, size * .072);
-            Face(g, B(C(0x14152A)), a, b, c, e, new(size * .07, size * .10));
-            Face(g, B(Tint(hue, .46, 166)), a, b, c, e, new(0, size * .036));
             g.Pop();
         });
+
         // Keep rock facets from showing through the prisms at minimum brightness.
         d.PushOpacityMask(new DrawingBrush(gems));
         d.DrawRectangle(B(C(0x04051A)), null, gems.Bounds);
@@ -162,13 +161,21 @@ internal sealed class Cave
         d.PushOpacity(.78);
         d.DrawDrawing(gems);
         d.Pop();
-        d.DrawDrawing(lip);
+
 
         var bloom = Blur(gems, size * .39);
         var fringe = Blur(gems, size * .084);
         var light = Raster(g =>
         {
             var center = placement.Transform(new Point(0, -size * .46));
+            var falloff = new LinearGradientBrush
+            {
+                MappingMode = BrushMappingMode.Absolute,
+                StartPoint = placement.Transform(new Point(0, -size*.32)),
+                EndPoint = placement.Transform(new Point(0, size*.14)),
+                GradientStops = { new(Colors.White,0), new(Colors.Transparent,1) }
+            };
+            g.PushOpacityMask(falloff);
             Aura(g, center, size * 1.32, size * 1.2, hue, 189);
             // Light scattered through low banks of mist follows the pulse.
             Aura(g, center, size * 1.85, size * .72, hue, 106);
@@ -179,13 +186,12 @@ internal sealed class Cave
             }
             g.DrawDrawing(bloom);
             g.DrawDrawing(fringe);
+            g.Pop();
             g.DrawDrawing(gems);
             // The pulse lights the prism faces as well as the air around them.
             g.PushOpacityMask(new DrawingBrush(gems));
             Aura(g, center, size * .46, size * .48, Pale(hue, .88), 173);
             g.Pop();
-            g.DrawDrawing(lip);
-            Aura(g, origin, size * .6, size * .51, hue, 94);
         });
         veins.Add(new(light, R(4.6, 10.8), (veins.Count * .618 + R(.31, .47)) % 1, R(.38, .46)));
     }
@@ -205,13 +211,15 @@ internal sealed class Cave
         double shoulder = -h + w * .77;
         Point l = new(-w * .5, shoulder), r = new(w * .5, shoulder), tip = new(0, -h);
         Point ridge = new(.04 * w, shoulder + w * .19);
-        Point a = new(-w * .5, 0), b = new(.04 * w, 0), e = new(.5 * w, 0);
+        Point a = new(-w * .5, w), b = new(.04 * w, w), e = new(.5 * w, w);
         Face(g, B(Tint(c, .53)), a, l, tip, r, e);
         Face(g, Grad(Pale(c, .37), c), a, l, ridge, b);
         Face(g, Grad(c, Tint(c, .58)), b, ridge, r, e);
         Face(g, B(Pale(c, .87)), l, tip, ridge);
         Face(g, B(Pale(c, .49)), tip, r, ridge);
         Face(g, B(Tint(c, .55, 67)), a, new(-w * .5, -h * .28), new(w * .5, -h * .12), e);
+        Face(g, B(Pale(c,.69)), l, new(-w*.42,shoulder+w*.06), new(-w*.48,-h*.39));
+        Face(g, B(Tint(Pale(c,.72),1,88)), ridge, new(.46*w,-h*.52), new(.05*w,-h*.33));
         g.DrawLine(new Pen(B(Tint(Pale(c, .84), 1, 206)), Math.Max(1, w * .034)), ridge, b);
         g.Pop(); g.Pop();
     }
