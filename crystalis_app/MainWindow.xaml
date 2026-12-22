@@ -5,8 +5,8 @@
     <WindowChrome.WindowChrome><WindowChrome CaptionHeight="62" GlassFrameThickness="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
     <Grid x:Name="Frame" Margin="1" Background="{DynamicResource Base}">
         <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-        <Grid Grid.RowSpan="4" ClipToBounds="True" IsHitTestVisible="False">
-            <Image x:Name="Scene" RenderOptions.BitmapScalingMode="HighQuality" Source="{DynamicResource ThemeScene}" Stretch="UniformToFill"
+        <Grid x:Name="Backdrop" Grid.RowSpan="4" ClipToBounds="True" IsHitTestVisible="False" SizeChanged="FitBackdrop">
+            <Image x:Name="Scene" RenderOptions.BitmapScalingMode="HighQuality" Source="{DynamicResource ThemeScene}" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center"
                    IsHitTestVisible="False" Focusable="False"/>
             <Rectangle x:Name="Dimmer" Fill="{DynamicResource Base}"/>
             <Rectangle Name="Veil" Fill="{DynamicResource Base}">

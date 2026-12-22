@@ -20,17 +20,9 @@ internal static partial class Themes
             switch (key)
             {
                 case "cave":
-                    foreach (var (x,height,hue) in new[] { (157,40,second), (228,55,accent), (255,31,second), (184,65,accent), (207,36,second) })
-                    {
-                        d.PushTransform(new TranslateTransform(x,76-height));
-                        d.PushTransform(new ScaleTransform(height/60d,height/60d));
-                        Shape("M0 0 L13 14 4 65 -18 60 -10 13 Z",Mix(dark,hue,.57));
-                        Shape("M0 0 L3 19 -6 61 -18 60 -10 13 Z",hue);
-                        Shape("M0 0 L13 14 3 19 Z",Colors.White);
-                        Shape("M3 19 L13 14 4 65 Z",Mix(dark,hue,.26));
-                        d.Pop();
-                        d.Pop();
-                    }
+                    d.DrawRectangle(new LinearGradientBrush(dark,Parse("#272854"),90),null,new Rect(0,0,312,76));
+                    Shape("M0 48 L133 60 196 69 289 59 312 44 V76 H0Z",Parse("#0D1028"));
+                    Cavern!.DrawBanner(d);
                     break;
                 case "sakura":
                     Shape("M312 9 Q232 12 130 63 Q231 21 312 16Z",dark);

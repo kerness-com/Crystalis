@@ -11,6 +11,7 @@ internal sealed class Cave
 {
     private readonly Random rng;
     private readonly DrawingGroup still = new();
+    private readonly List<(Drawing Rock, Drawing Glow, Point Root, double Size)> formations = [];
     private readonly List<Vein> veins = [];
     private readonly Drawing mist;
     private readonly record struct Vein(Drawing Light, double Period, double Phase, double Minimum);
@@ -123,12 +124,39 @@ internal sealed class Cave
             // Reflected light follows the full shelf, including the rock below the seam.
             Vector inward = new Vector(-edge.Y,edge.X) * (size / edge.Length);
             Point crease = root + inward * .14;
-            Face(d, B(Tint(C(hue), .62, 125)), a, b, crease);
-            Face(d, B(Tint(C(hue), .46, 94)), a, crease, a + edge * .25 + inward * .43);
-            Face(d, B(Tint(C(hue), .38, 80)), crease, b, b - edge * .18 + inward * .28);
-            Cluster(d, root, size, angle, C(hue));
+            var rock = Draw(layer =>
+            {
+                Face(layer, B(Tint(C(hue), .62, 125)), a, b, crease);
+                Face(layer, B(Tint(C(hue), .46, 94)), a, crease, a + edge * .25 + inward * .43);
+                Face(layer, B(Tint(C(hue), .38, 80)), crease, b, b - edge * .18 + inward * .28);
+                Cluster(layer, root, size, angle, C(hue));
+            });
+            d.DrawDrawing(rock);
+            formations.Add((rock,veins[^1].Light,root,size));
         }
         d.Pop();
+    }
+
+    internal void DrawBanner(DrawingContext d)
+    {
+        void Place(int index, double x, double y, double height)
+        {
+            var (rock,glow,root,size) = formations[index];
+            double scale = height / size;
+            d.PushTransform(new TranslateTransform(x,y));
+            d.PushTransform(new ScaleTransform(scale,scale));
+            d.PushTransform(new TranslateTransform(-root.X,-root.Y));
+            d.DrawDrawing(rock);
+            d.PushOpacity(.78);
+            d.DrawDrawing(glow);
+            d.Pop();
+            d.Pop();
+            d.Pop();
+            d.Pop();
+        }
+        Place(4,145,62,40);
+        Place(7,247,66,42);
+        Place(3,196,69,60);
     }
 
     private void Cluster(DrawingContext d, Point origin, double size, double angle, Color hue)

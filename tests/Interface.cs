@@ -111,6 +111,14 @@ internal static partial class Program
         Capture(window,"settings");
         var originalWidth = window.Width;
         var originalHeight = window.Height;
+        foreach (var (width,height) in new[] { (1920,810), (900,1050), (1280,720) })
+        {
+            window.Width = width;
+            window.Height = height;
+            window.UpdateLayout();
+            Check(SceneFits(window), $"Proportional background {width}x{height}");
+            CaptureElement(window.Backdrop, $"background-{width}");
+        }
         window.Width = 890;
         window.Height = 580;
         Wait(() => window.ActualWidth == 890);
@@ -165,6 +173,10 @@ internal static partial class Program
         for (int i = 0; i < 65; i++) mini.Record(i, null, 62);
         Check(Descendants(mini).OfType<System.Windows.Shapes.Polyline>().First().Points.Count == 60, "Widget history");
         Capture(mini,"widget");
+        Themes.Apply("cave");
+        mini.UpdateLayout();
+        Capture(mini,"widget-cave");
+        Themes.Apply("current");
         Check(ReferenceEquals(mini.Tag,app.FindResource("WidgetScene")) && mini.Tag != app.FindResource("ThemeScene"),
             "Dedicated widget artwork");
         Click(Descendants(mini).OfType<Button>().Single());
@@ -284,8 +296,7 @@ internal static partial class Program
             window.Body.IsEnabled = false;
             window.UpdateLayout();
             Check((!ReferenceEquals(window.Scene.Source, app.FindResource("Scene." + key))) == (!generated && SystemParameters.ClientAreaAnimation), "Motion setting " + key);
-            Check(window.Scene.Source is DrawingImage { Drawing: DrawingGroup } && window.Scene.ActualWidth >= window.Frame.ActualWidth - 1 &&
-                window.Scene.ActualHeight >= window.Frame.ActualHeight - 1 &&
+            Check(window.Scene.Source is DrawingImage { Drawing: DrawingGroup } && SceneFits(window) &&
                 !window.Scene.IsHitTestVisible, "Theme artwork " + key);
             var viewport = Descendants(window.Rows).OfType<ScrollViewer>().First();
             Check(window.Background == app.Resources["Base"] && window.ActionButton.Background == app.Resources["Danger"] &&
@@ -525,15 +536,22 @@ internal static partial class Program
         }
     }
 
+    private static bool SceneFits(MainWindow window)
+    {
+        var image = window.Scene;
+        double scale = Math.Min(window.Backdrop.ActualWidth/image.Source.Width,
+            window.Backdrop.ActualHeight/image.Source.Height);
+        return image.Stretch == Stretch.Uniform && window.Backdrop.Background != null &&
+            Math.Abs(image.ActualWidth-image.Source.Width*scale) <= 1 &&
+            Math.Abs(image.ActualHeight-image.Source.Height*scale) <= 1;
+    }
+
     private static void CheckColumns(MainWindow window)
     {
         window.UpdateLayout();
         double Right(FrameworkElement e) => e.TranslatePoint(new Point(e.ActualWidth, 0), window).X;
         var header = window.HeaderSurface;
-        Check(window.Scene.ActualWidth >= window.Frame.ActualWidth - 1 &&
-            window.Scene.ActualHeight >= window.Frame.ActualHeight - 1 &&
-            window.Scene.Stretch == Stretch.UniformToFill,
-            "Landscape covers the resized window");
+        Check(SceneFits(window), "Full landscape remains visible after resize");
         double inset = window.Panel.BorderThickness.Left;
         Check(Math.Abs(header.TranslatePoint(new Point(), window.Panel).X - inset) < 0.5 &&
               Math.Abs(Right(window.Panel) - Right(header) - inset) < 0.5,
