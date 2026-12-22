@@ -23,7 +23,7 @@ $rows = foreach ($job in $jobs) {
         $y = [math]::Floor($bounds.Top)
         $w = [math]::Ceiling($bounds.Right) - $x
         $h = [math]::Ceiling($bounds.Bottom) - $y
-        $scale = if ($job.kind -in 'Forest','Stars','Stone') { 1 } else { 2 }
+        $scale = 2
         $visual = [Windows.Media.DrawingVisual]::new()
         $dc = $visual.RenderOpen()
         $dc.PushTransform([Windows.Media.ScaleTransform]::new($scale, $scale))

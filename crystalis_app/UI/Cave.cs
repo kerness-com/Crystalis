@@ -69,7 +69,7 @@ internal sealed class Cave
     }
 
     // Each light is cached in its own bounds. No blur effect or geometry rebuild per frame.
-    private static Drawing Raster(Action<DrawingContext> paint, double scale = 1)
+    private static Drawing Raster(Action<DrawingContext> paint, double scale = 2)
     {
         var source = Draw(paint);
         return Bake(source, source.Bounds, scale, 0);

@@ -24,6 +24,14 @@ internal static partial class Program
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("pack://application:,,,/Crystalis;component/UI/Styles.xaml") };
+        var lake = new DrawingGroup();
+        using (var dc = lake.Open()) Themes.Lake(dc, 21);
+        var gallery = (ImageDrawing)app.FindResource("Cave.Gallery");
+        Themes.Apply("lake");
+        Console.WriteLine($"Lake bounds {lake.Bounds}, edge contrast {Contrast(app,"Border","Panel"):F2}, stone width {((BitmapSource)gallery.ImageSource).PixelWidth}");
+        Check(lake.Bounds == new Rect(0,0,1200,820), "Lake includes no transparent margins beyond canvas");
+        Check(Contrast(app,"Border","Panel") >= 2, "Lake panel edges remain distinct at night");
+        Check(((BitmapSource)gallery.ImageSource).PixelWidth >= 2400, "Cave artwork supports high DPI");
         Themes.Apply("current");
         Check(ItemRow.Bytes(0) == "0 B" && ItemRow.Bytes(999) == "999 B" && ItemRow.Bytes(1000) == "1 KB"
             && ItemRow.Bytes(999999) == "1 MB" && ItemRow.Bytes(1_000_000_000_000) == "1 TB"
@@ -173,7 +181,7 @@ internal static partial class Program
             var images = generated ? [] : key == "cave" ? new[] { (ImageDrawing)app.FindResource("Cave.Gallery") }
                 : artwork.Children.Cast<ImageDrawing>().ToArray();
             Check(generated || images.Length > 0 && images.All(image => image.ImageSource is
-                System.Windows.Media.Imaging.BitmapSource { PixelWidth: > 0, PixelHeight: > 0 }),
+                System.Windows.Media.Imaging.BitmapSource bitmap && bitmap.PixelWidth >= image.Rect.Width * 2 && bitmap.PixelHeight >= image.Rect.Height * 2),
                 "Embedded PNG layers " + key);
             if (key == "cave")
             {
@@ -419,6 +427,8 @@ internal static partial class Program
         confirm.Close();
         window.Light.Value = 45;
         window.Transparency.Value = 20;
+        window.UpdateLayout();
+        Console.WriteLine($"Light {window.Light.Value} dimmer {window.Dimmer.Opacity} transparency {window.Transparency.Value} alpha {((SolidColorBrush)window.Panel.Background).Color.A}");
         Check(Math.Abs(window.Dimmer.Opacity - .55) < .001 &&
             ((SolidColorBrush)window.Panel.Background).Color.A == 204, "Live brightness and panel transparency");
         window.Close();

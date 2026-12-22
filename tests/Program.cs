@@ -17,6 +17,7 @@ internal static partial class Program
         if (args is ["--test-child"]) { Thread.Sleep(35000); return; }
         if (args is ["--profile"]) { Profile(); return; }
         if (args is ["--profile-ui"]) { ProfileUi(); return; }
+        if (args is ["--check-window"]) { Interface(); return; }
         SettingsRoundTrip();
         DirectorySafety();
         Monitoring();
@@ -78,10 +79,3 @@ internal static partial class Program
         finally { Directory.Delete(root, true); }
     }
 }
-
-
-
-
-
-
-

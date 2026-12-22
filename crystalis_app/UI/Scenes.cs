@@ -104,13 +104,17 @@ internal static partial class Themes
             accent = Mix(accent, Colors.White, .1);
         All[key] = All["current"] with
         {
-            Title = All[key].Title, Base = Dark(.06), Panel = Dark(.11), Surface = Dark(.16),
-            Hover = Dark(.20), Border = Dark(.28), Accent = Hex(accent), Secondary = Hex(Mix(accent, Colors.White, .25))
+            Title = All[key].Title, Base = Dark(.06),
+            Panel = key == "lake" ? "#16253B" : Dark(.11),
+            Surface = key == "lake" ? "#243653" : Dark(.16),
+            Hover = key == "lake" ? "#2B405F" : Dark(.20), Border = "#53688A", Accent = Hex(accent), Secondary = Hex(Mix(accent, Colors.White, .25))
         };
     }
 
     internal static (Color, Color) Lake(DrawingContext d, double hour)
     {
+        // DrawingImage sizes itself to all drawings, including the halo and mist.
+        d.PushClip(new RectangleGeometry(new Rect(0,0,1200,820)));
         double altitude = Math.Sin((hour - 6) * Math.PI / 12);
         double day = Math.Clamp((altitude + .3) / .93, 0, 1);
         double dusk = Math.Exp(-12 * altitude * altitude);
@@ -178,6 +182,7 @@ internal static partial class Themes
             d.DrawEllipse(Halo(light),null,new Point(x+random.Next(-65,65),y),w,1.6);
             d.Pop();
         }
+        d.Pop();
         return (sky, edge);
     }
 }
