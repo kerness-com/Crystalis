@@ -11,7 +11,8 @@ internal static class Preferences
     public static string Theme { get; set; } = DefaultTheme;
     internal static int Brightness = 100, Transparency = 35;
     internal static bool ToTray = true;
-    internal static bool Motion = true;
+    internal static bool Motion = true, Mica;
+    internal static int Scale = 100;
     internal static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase);
     internal static string Language = "en";
     public static bool Russian { get => Language == "ru"; set => Language = value ? "ru" : "en"; }
@@ -41,6 +42,8 @@ internal static class Preferences
             if (settings.GetValue("transparency") is int alpha) Transparency = Math.Clamp(alpha, 0, 55);
             ToTray = settings.GetValue("tray") as string != "0";
             Motion = settings.GetValue("motion") is not 0;
+            Mica = settings.GetValue("mica") is 1;
+            Scale = settings.GetValue("scale") is int scale ? Math.Clamp(scale, 75, 150) : 100;
             Language = settings.GetValue("language") as string ?? "en";
             Photo = settings.GetValue("photo") as string ?? "";
             Tone = settings.GetValue("tone") as string ?? Tone;
@@ -64,6 +67,8 @@ internal static class Preferences
         settings.SetValue("brightness", Brightness);
         settings.SetValue("transparency", Transparency);
         settings.SetValue("motion", Motion ? 1 : 0);
+        settings.SetValue("mica", Mica ? 1 : 0);
+        settings.SetValue("scale", Scale);
     }
 }
 internal static partial class Themes

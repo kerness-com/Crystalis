@@ -40,6 +40,37 @@ public partial class MainWindow
         return row;
     }
 
+    internal enum AppOrder { Name, Size, Installed }
+    private AppOrder order;
+    private bool appsDescending;
+
+    internal static IEnumerable<InstalledApp> SortApps(IEnumerable<InstalledApp> apps, AppOrder by, bool reverse)
+    {
+        if (by == AppOrder.Name)
+            return reverse ? apps.OrderByDescending(a => a.Name) : apps.OrderBy(a => a.Name);
+
+        long? Value(InstalledApp a) => by == AppOrder.Size ? a.Size : a.Installed?.Ticks;
+        var knownFirst = apps.OrderBy(a => Value(a) == null);
+        return (reverse ? knownFirst.ThenByDescending(Value) : knownFirst.ThenBy(Value)).ThenBy(a => a.Name);
+    }
+
+    private string OrderLabel(AppOrder by) => by switch
+    {
+        AppOrder.Size => T("Size", "Размер"),
+        AppOrder.Installed => T("Install date", "Дата установки"),
+        _ => T("Name", "Название")
+    };
+
+    private void ChooseOrder(object sender, RoutedEventArgs e) =>
+        ShowChoices(AppSort, Enum.GetValues<AppOrder>().Select(by =>
+            Command(OrderLabel(by) + (by == order ? appsDescending ? "  ↑" : "  ↓" : ""), () =>
+            {
+                appsDescending = by == order ? !appsDescending : by != AppOrder.Name;
+                order = by;
+                Render();
+                AppScroll.ScrollToTop();
+            })));
+
     private int AppTiles()
     {
         if (!ReferenceEquals(tileCatalog, catalog) || tileLanguage != Preferences.Language)
@@ -49,9 +80,9 @@ public partial class MainWindow
             cards.Clear();
         }
         string query = queries[page].Trim();
-        var tiles = new List<ItemRow>();
-        foreach (var app in catalog?.Apps ?? [])
-            if (Matches(query, app.Name, app.Publisher, app.Location)) tiles.Add(Card(app));
+        AppSort.Content = OrderLabel(order) + (appsDescending ? "  ↓" : "  ↑");
+        var matches = (catalog?.Apps ?? []).Where(app => Matches(query, app.Name, app.Publisher, app.Location));
+        var tiles = SortApps(matches, order, appsDescending).Select(Card).ToList();
 
         if (Tiles.ItemsSource is not List<ItemRow> prior || !prior.SequenceEqual(tiles))
             Tiles.ItemsSource = tiles;
@@ -92,7 +123,7 @@ public partial class MainWindow
         bool idle = !busy && !reading;
         string progress = page switch { 
             1 => T("Reading installed packages…", "Чтение установленных пакетов…"), _ => T("Reading processes…", "Чтение процессов…") };
-        if (reading) Subtitle.Text = progress;
+        AppSort.IsEnabled = idle;
         Count.Text = chosen.ToString();
         Ring.Value = SelectionPercent(chosen, total);
         Selection.Text = busy ? operation : string.Format(T("{0} of {1} selected", "Выбрано {0} из {1}"), chosen, total);

@@ -16,6 +16,7 @@ public partial class MainWindow
         Light.Value = Brightness;
         Transparency.Value = Preferences.Transparency;
         MotionSwitch.IsChecked = Motion;
+        InitializeEffects();
         appearanceReady = true;
         Dimmer.Opacity = 1 - Light.Value / 100;
     }
@@ -23,6 +24,8 @@ public partial class MainWindow
     private void UpdateAppearanceLabels()
     {
         ThemeLabel.Text = T("COLOR THEME", "ЦВЕТОВАЯ ТЕМА");
+        ScaleLabel.Text = T("Interface scale","Масштаб интерфейса");
+        MicaSwitch.Content = SupportsMica ? "Mica" : "Acrylic";
         MotionSwitch.Content = T("Animations", "Анимации");
         LightLabel.Text = T("Brightness", "Яркость фона");
         LightValue.Text = $"{Brightness}%";
@@ -112,6 +115,8 @@ public partial class MainWindow
         RamBar.SetResourceReference(ForegroundProperty, cave ? "Secondary" : "Text");
         bool animate = IsLoaded && IsVisible && Motion && Brightness > 0 && WindowState != WindowState.Minimized &&
             SystemParameters.ClientAreaAnimation && !lifetime.IsCancellationRequested;
+        visibilityTimer.IsEnabled = animate && Preferences.Theme is not ("lake" or "custom");
+        animate &= !covered;
         if (animate && cave) caveMotion = new Cave.Motion(Themes.Cavern!, Frame);
         Scene.SetCurrentValue(System.Windows.Controls.Image.SourceProperty,
             caveMotion?.Image ?? (animate && Preferences.Theme is not ("lake" or "custom") ? motion.Animate(source) : source));

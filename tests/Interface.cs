@@ -50,7 +50,8 @@ internal static partial class Program
             BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         Check(ico.Frames.Any(f => f.PixelWidth == 16) && ico.Frames.Any(f => f.PixelWidth == 256) &&
             ico.Frames.All(f => f.PixelHeight == f.PixelWidth), "Multi-size application icon");
-        var window = new MainWindow { PreferenceKey = testKey, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000,
+        var dataFolder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var window = new MainWindow { PreferenceKey = testKey, DataFolder = dataFolder, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000,
             Top = 0, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
         Wait(() => window.Rows.Items.Count > 0 && window.Cpu.Text.Contains('%'));
@@ -88,7 +89,7 @@ internal static partial class Program
         window.UpdateLayout();
         Check(window.SettingsPage.IsVisible && !window.Workspace.IsVisible && !window.Footer.IsVisible &&
             window.PhotoPrompt.IsVisible && window.PhotoPreview.Background == null, "Settings tab and empty photo prompt");
-        Check(Descendants(window.SettingsPage).OfType<Slider>().Count() == 2 &&
+        Check(Descendants(window.SettingsPage).OfType<Slider>().Count() == 3 &&
             window.MotionSwitch.IsChecked == Preferences.Motion, "Settings appearance controls");
         Check(ColorField.Hsv(0,1,1) == Colors.Red && ColorField.Hsv(.5,1,1) == Colors.Cyan &&
             ColorField.Hsv(.5,0,1) == Colors.White && ColorField.Hsv(.5,1,0) == Colors.Black,"Color field corners");
@@ -109,6 +110,15 @@ internal static partial class Program
         Check(isolated && cleanMenu && guidance && aligned,"Settings navigation, grid, photo guidance and quick menu");
         WaitForAnimation();
         Capture(window,"settings");
+        if (window.MicaSwitch.IsEnabled)
+        {
+            window.MicaSwitch.IsChecked = true;
+            window.MicaSwitch.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            Check(window.Background == Brushes.Transparent && window.Backdrop.Opacity < 1, "Enable desktop material");
+            window.MicaSwitch.IsChecked = false;
+            window.MicaSwitch.RaiseEvent(new RoutedEventArgs(CheckBox.ClickEvent));
+            Check(window.Background == app.Resources["Base"] && window.Backdrop.Opacity == 1, "Restore opaque theme");
+        }
         var originalWidth = window.Width;
         var originalHeight = window.Height;
         foreach (var (width,height) in new[] { (1920,810), (900,1050), (1280,720) })
@@ -127,6 +137,16 @@ internal static partial class Program
         Check(Math.Abs(center.X-window.Frame.ActualWidth/2) <= 1 &&
             window.WindowTools.TranslatePoint(new Point(),window.Frame).X >= center.X + window.Navigation.ActualWidth/2,
             "Centered navigation clears Russian window controls");
+        foreach (int percent in new[] { 150, 75, 100 })
+        {
+            window.Zoom.Value = percent;
+            window.UpdateLayout();
+            Capture(window, "zoom-" + percent);
+            Check(Math.Abs(window.Frame.LayoutTransform.Value.M11 - percent / 100d) < .001 &&
+                window.WindowTools.TranslatePoint(new Point(),window.Frame).X >=
+                window.Navigation.TranslatePoint(new Point(window.Navigation.ActualWidth,0),window.Frame).X - 1,
+                "Scale and navigation at " + percent);
+        }
         var preview = Path.Combine(Path.GetTempPath(),Guid.NewGuid() + ".png");
         try
         {
@@ -145,6 +165,25 @@ internal static partial class Program
             Check(window.Light.Value == 74 && Preferences.Brightness == 74, "Settings slider changes background brightness");
             slider.Value = 100;
             Capture(window,"settings-compact");
+            window.PresetName.Text = "Test / Photo";
+            Click(window.SavePreset);
+            Click(window.RemovePhoto);
+            window.PresetName.Text = "No photo";
+            Click(window.SavePreset);
+            Check(window.PresetList.Children.Count == 2, "Store independent named themes");
+            Click(Descendants(window.PresetList.Children[1]).OfType<Button>().Last());
+            Check(Themes.Photograph != null && File.Exists(Preferences.Photo) && Preferences.Theme == "custom",
+                "Restore independent preset photo");
+            if (SystemParameters.ClientAreaAnimation)
+                Check(window.PriorScene.Source != null, "Crossfade holds previous artwork");
+            Wait(() => window.PriorScene.Source == null);
+            Click(Descendants(window.PresetList.Children[0]).OfType<Button>().Last());
+            Check(Themes.Photograph == null && Preferences.Photo == "", "Restore color-only preset");
+            for (int i = 0; i < 2; ++i)
+                Click(Descendants(window.PresetList.Children[0]).OfType<Button>().First());
+            Check(!Directory.EnumerateFiles(dataFolder, "*", SearchOption.AllDirectories).Any(), "Delete preset copies");
+            Directory.Delete(Path.Combine(dataFolder, "Presets"));
+            Directory.Delete(dataFolder);
         }
         finally
         {
@@ -582,8 +621,8 @@ internal static partial class Program
     private static void CaptureElement(FrameworkElement element, string name, int dpi = 96)
     {
         if (Environment.GetEnvironmentVariable("CRYSTALIS_PREVIEWS") is not string path) return;
-        var target = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth * dpi / 96),
-            (int)Math.Ceiling(element.ActualHeight * dpi / 96), dpi, dpi, PixelFormats.Pbgra32);
+        var target = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth * element.LayoutTransform.Value.M11 * dpi / 96),
+            (int)Math.Ceiling(element.ActualHeight * element.LayoutTransform.Value.M22 * dpi / 96), dpi, dpi, PixelFormats.Pbgra32);
         target.Render(element);
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(target));

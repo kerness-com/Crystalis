@@ -8,6 +8,14 @@ internal static partial class Program
     {
         string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Fixture");
         var sample = new InstalledApp("unknown", "Fixture", "Test", "", path, "", null, null, PackageKind.Unverified);
+        var small = sample with { Size = 3, Installed = new DateTime(2025, 2, 1) };
+        var large = sample with { Size = 10, Installed = new DateTime(2024, 5, 1) };
+        Check(MainWindow.SortApps([sample, small, large], MainWindow.AppOrder.Size, true)
+            .SequenceEqual([large, small, sample]) &&
+            MainWindow.SortApps([sample, small, large], MainWindow.AppOrder.Installed, true)
+            .SequenceEqual([small, large, sample]) &&
+            MainWindow.SortApps([sample, small, large], MainWindow.AppOrder.Size, false)
+            .SequenceEqual([small, large, sample]), "Sort by numeric size or date with unknown values last");
         var installed = sample with { Kind = PackageKind.Msi };
         string image = Path.Combine(path, "bin", "helper.exe");
         Check(Removal.OwnsImage(installed, [installed], image) &&

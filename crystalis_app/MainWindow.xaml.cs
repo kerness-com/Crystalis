@@ -49,12 +49,14 @@ public partial class MainWindow : Window
         // The first Windows snapshot is independent of WPF layout.
         initialFrame = ReadFrame(first: true);
         InitializeComponent();
+        Resources["CellWidth"] = 80d;
+        Resources["MemoryWidth"] = 108d;
         Width = Math.Min(Width, SystemParameters.WorkArea.Width - 20);
         Height = Math.Min(Height, SystemParameters.WorkArea.Height - 20);
         Rows.ItemsSource = rows;
         hide.Tick += (_, _) => Dismiss();
         searchDelay.Tick += (_, _) => { searchDelay.Stop(); Render(); };
-        SizeChanged += (_, _) => SizeControls();
+        Frame.SizeChanged += (_, _) => SizeControls();
         IsVisibleChanged += (_, _) =>
         {
             if (!IsLoaded || lifetime.IsCancellationRequested) return;
@@ -123,16 +125,18 @@ public partial class MainWindow : Window
 
     private void SizeControls()
     {
-        bool compact = ActualWidth < 1000;
+        double logicalWidth = Frame.ActualWidth;
+        bool compact = logicalWidth < 1000;
+        AdaptLayout(logicalWidth);
         SettingsTab.Padding = Theme.Padding = new Thickness(compact ? 5 : 11,7,compact ? 5 : 11,7);
         SettingsTab.FontSize = Theme.FontSize = compact ? 12 : 14;
-        SearchBox.Width = Math.Clamp(ActualWidth * .25, 190, 330);
+        SearchBox.Width = Math.Clamp(logicalWidth * .25, 140, 330);
         double width = Math.Max(200, AppScroll.ViewportWidth);
         // Fill the first viewport with whole rows instead of cutting through the last card.
-        const double minimumCardHeight = 172;
+        const double minimumCardHeight = 150;
         double height = Math.Max(minimumCardHeight, AppScroll.ViewportHeight);
-        CardHeight = Math.Floor(height / Math.Max(1, Math.Floor(height / minimumCardHeight)));
-        CardWidth = Math.Floor(width / Math.Max(1, Math.Floor(width / 195)));
+        CardHeight = Math.Min(182, Math.Floor(height / Math.Max(1, Math.Floor(height / minimumCardHeight))));
+        CardWidth = Math.Floor(width / Math.Max(1, Math.Floor(width / 184)));
     }
 
     private void Start(object sender, RoutedEventArgs e)
@@ -203,7 +207,7 @@ public partial class MainWindow : Window
         Refresh.ToolTip = T("Refresh (F5)", "Обновить (F5)");
         Hint.Text = page == 0 ? T("Search by name or PID", "Поиск по имени или PID") : T("Search", "Поиск");
         Meters.Visibility = Show(page == 0);
-        Subtitle.Visibility = Show(page != 0);
+        Subtitle.Visibility = AppSort.Visibility = Show(page == 1);
         Panel.Visibility = Show(page != 1);
         AppScroll.Visibility = Show(page == 1);
         Amount.Text = T("MEMORY", "ПАМЯТЬ");

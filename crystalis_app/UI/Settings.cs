@@ -12,6 +12,7 @@ public partial class MainWindow
 {
     private void ChangeTheme(string key)
     {
+        CaptureBackground();
         Preferences.Theme = key;
         Themes.Apply(key);
         RefreshMotion();
@@ -56,6 +57,7 @@ public partial class MainWindow
 
     private void SettingsLabels()
     {
+        ShowPresets();
         SettingsTitle.Text = T("Settings","Настройки");
         GeneralTitle.Text = T("General","Основные");
         var language = LanguagesList.FirstOrDefault(l => l.Code == Preferences.Language, LanguagesList[1]);
@@ -149,7 +151,9 @@ public partial class MainWindow
         syncingColor = false;
     }
 
-    private void ApplyPalette(object sender, RoutedEventArgs e)
+    private void ApplyPalette(object sender, RoutedEventArgs e) => ApplyDraft();
+
+    private void ApplyDraft()
     {
         Tone = Themes.Hex(baseDraft);
         Highlight = Themes.Hex(accentDraft);
@@ -159,8 +163,9 @@ public partial class MainWindow
         Fade(PhotoButton);
     }
 
-    private static string SavedPhoto => Path.Combine(Environment.GetFolderPath(
-        Environment.SpecialFolder.LocalApplicationData),"Crystalis","Background.png");
+    internal string DataFolder { get; init; } = Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData),"Crystalis");
+    private string SavedPhoto => Path.Combine(DataFolder, "Background.png");
 
     private void ChoosePhoto(object sender, RoutedEventArgs e)
     {

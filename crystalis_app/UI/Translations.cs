@@ -4,6 +4,14 @@ internal static class Translations
 {
     // Columns follow the language order in Settings after Russian and English.
     private static readonly Dictionary<string, string[]> Rows = """
+Size|Tamaño|Größe|Taille|Tamanho|大小
+Install date|Instalación|Installationsdatum|Installation|Instalação|安装日期
+Name|Nombre|Name|Nom|Nome|名称
+Interface scale|Escala de interfaz|Oberflächenskalierung|Échelle de l’interface|Escala da interface|界面缩放
+Saved themes|Temas guardados|Gespeicherte Designs|Thèmes enregistrés|Temas guardados|已保存的主题
+Theme name|Nombre del tema|Designname|Nom du thème|Nome do tema|主题名称
+Save|Guardar|Speichern|Enregistrer|Guardar|保存
+Delete theme|Eliminar tema|Design löschen|Supprimer ce thème|Apagar tema|删除主题
 Recommended|Recomendado|Empfohlen|Recommandé|Recomendado|建议尺寸
 Fullscreen|Pantalla completa|Vollbild|Plein écran|Ecrã inteiro|全屏
 My background|Mi fondo|Mein Hintergrund|Mon fond|O meu fundo|自定义背景

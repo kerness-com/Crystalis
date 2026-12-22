@@ -51,6 +51,7 @@ public partial class MainWindow
         WindowStyle = saved.Style;
         ResizeMode = saved.Resize;
         WindowChrome.SetWindowChrome(this,saved.Chrome);
+        if (MicaSwitch.IsChecked == true) ApplyMica();
         MinWidth = saved.MinimumWidth;
         MinHeight = saved.MinimumHeight;
         Left = saved.Bounds.Left;

@@ -21,9 +21,10 @@
                 </Rectangle.OpacityMask>
             </Rectangle>
         </Grid>
+        <Image Name="PriorScene" Grid.RowSpan="4" Stretch="Fill" IsHitTestVisible="False"/>
         <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Background="{DynamicResource Glass}">
-            <Grid Margin="9,0">
-                <StackPanel Orientation="Horizontal" Margin="13,0,0,0">
+            <Grid Name="TitleBar" Margin="9,0">
+                <StackPanel Name="Brand" Orientation="Horizontal" Margin="13,0,0,0">
                     <Image Width="36" Height="36" Source="/Crystalis;component/Assets/crystalis.png"/>
                     <StackPanel VerticalAlignment="Center" Margin="11,0">
                         <TextBlock Text="Crystalis" FontWeight="Bold" FontSize="18"/>
@@ -40,6 +41,7 @@
                         </StackPanel>
                     </Grid>
                 </Border>
+                <Viewbox Name="ToolFit" HorizontalAlignment="Right" VerticalAlignment="Center" StretchDirection="DownOnly" WindowChrome.IsHitTestVisibleInChrome="True">
                 <StackPanel Name="WindowTools" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Name="SettingsTab" Tag="2" Click="Navigate" Style="{StaticResource Plain}" BorderBrush="{DynamicResource Border}" Margin="0,0,8,0"/>
                     <Button Name="Theme" Background="{DynamicResource Base}" BorderBrush="{DynamicResource Border}" Style="{StaticResource Plain}" ContentTemplate="{StaticResource DropLabel}" Click="Choose"/>
@@ -48,12 +50,14 @@
                     <Button Name="Max" Style="{StaticResource Glyph}" Click="Maximize"><ui:VectorIcon Kind="Maximize" Width="16" Height="16" x:Name="MaxIcon"/></Button>
                     <Button Style="{StaticResource Glyph}" Click="Exit"><ui:VectorIcon Kind="Close" Width="16" Height="16"/></Button>
                 </StackPanel>
+                </Viewbox>
             </Grid>
         </Border>
         <Grid Name="Workspace" Grid.Row="1" Margin="24,0">
             <Grid.RowDefinitions><RowDefinition Height="106"/><RowDefinition/></Grid.RowDefinitions>
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Name="AppSort" ContentTemplate="{StaticResource DropLabel}" Height="40" Margin="0,0,8,0" Click="ChooseOrder"/>
                     <Border Background="{DynamicResource Panel}" Style="{StaticResource SearchField}" BorderThickness="1" CornerRadius="9" Height="40" Padding="13,0" x:Name="SearchBox">
                         <DockPanel>
                             <ui:VectorIcon Kind="Search" Width="16" Height="16" Foreground="{DynamicResource Muted}" Margin="0,0,10,0"/>
@@ -123,7 +127,7 @@
                                 <Button Style="{StaticResource ProcessRow}" Click="Toggle" PreviewMouseRightButtonUp="ProcessOptions" Height="63" ToolTip="{Binding Tip}" AutomationProperties.Name="{Binding Title}">
                                     <DockPanel Margin="7,0,14,0">
                                         <ContentControl ContentTemplate="{StaticResource Check}" Content="{Binding}" DockPanel.Dock="Right" Margin="21,0,0,0" VerticalAlignment="Center"/>
-                                        <StackPanel DockPanel.Dock="Right" Style="{StaticResource MetricCell}" Width="108">
+                                        <StackPanel DockPanel.Dock="Right" Style="{StaticResource MetricCell}" Width="{DynamicResource MemoryWidth}">
                                             <TextBlock Name="RowMemory" Text="{Binding Amount}" Style="{StaticResource Readout}"/>
                                             <ui:Meter Value="{Binding MemoryShare}" Foreground="{DynamicResource MemoryTint}"/>
                                         </StackPanel>
@@ -154,7 +158,7 @@
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate><DataTemplate>
                             <Grid Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType=Window}}" Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType=Window}}">
-                                <Button Click="Toggle" ToolTip="{Binding Tip}" Margin="5" AutomationProperties.Name="{Binding Title}">
+                                <Button Click="Toggle" ToolTip="{Binding Tip}" Margin="4" AutomationProperties.Name="{Binding Title}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource Row}">
                                             <Setter Property="Background" Value="{DynamicResource Glass}"/>
@@ -167,15 +171,15 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <Grid Margin="12,7" VerticalAlignment="Center">
-                                        <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="43"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid Margin="10,4" VerticalAlignment="Center">
+                                        <Grid.RowDefinitions><RowDefinition Height="49"/><RowDefinition Height="42"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <TextBlock Text="{Binding Initial}" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" FontSize="36" FontWeight="Bold">
                                             <TextBlock.Style><Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers><DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                                             </Style></TextBlock.Style>
                                         </TextBlock>
-                                        <Image Source="{Binding Icon}" Width="54" Height="54" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <Image Source="{Binding Icon}" Width="45" Height="45" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <ContentControl ContentTemplate="{StaticResource Check}" Content="{Binding}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
                                         <TextBlock Grid.Row="1" Text="{Binding Title}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="39" VerticalAlignment="Top" Margin="0,3,0,0"/>
                                         <Grid Grid.Row="2">
@@ -214,11 +218,14 @@
                     <Setter Property="Margin" Value="0,0,0,14"/>
                 </Style>
             </ScrollViewer.Resources>
-            <Grid Margin="26,22,26,12" MaxWidth="1120">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <Grid Name="SettingsGrid" Margin="26,22,26,12" MaxWidth="1120">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="SettingsTitle" Grid.ColumnSpan="3" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,18"/>
-                    <Border Grid.Row="1" Style="{StaticResource SettingsCard}">
+                    <Border Name="GeneralCard" Grid.Row="1" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="GeneralTitle" Style="{StaticResource SectionTitle}"/>
                             <Button Name="Languages" HorizontalContentAlignment="Left" Click="ChooseLanguage" Margin="0,0,0,10"/>
@@ -230,12 +237,13 @@
                             </DockPanel>
                         </StackPanel>
                     </Border>
-                <Grid Grid.Row="2">
+                <Grid Name="LookCard" Grid.Row="2">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="LookTitle" Style="{StaticResource SectionTitle}"/>
                             <CheckBox Name="MotionSwitch" Style="{StaticResource MotionSwitch}" Click="MotionChanged"/>
+                            <CheckBox Name="MicaSwitch" Style="{StaticResource MotionSwitch}" Click="MicaChanged" Margin="0,8,0,0"/>
                             <DockPanel Margin="0,16,0,2">
                                 <TextBlock DockPanel.Dock="Right" Name="LightValue" Foreground="{DynamicResource Accent}"/>
                                 <TextBlock Name="LightLabel"/>
@@ -246,6 +254,11 @@
                                 <TextBlock Name="GlassLabel"/>
                             </DockPanel>
                             <Slider Style="{StaticResource AppearanceSlider}" Maximum="55" Name="Transparency" ValueChanged="AppearanceChanged" AutomationProperties.LabeledBy="{Binding ElementName=GlassLabel}"/>
+                            <DockPanel Margin="0,14,0,2">
+                                <TextBlock DockPanel.Dock="Right" Name="ScaleValue" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Name="ScaleLabel"/>
+                            </DockPanel>
+                            <Slider Name="Zoom" Style="{StaticResource AppearanceSlider}" Minimum="75" Maximum="150" Value="100" TickFrequency="5" SmallChange="5" ValueChanged="ZoomChanged" AutomationProperties.LabeledBy="{Binding ElementName=ScaleLabel}"/>
                         </StackPanel>
                     </Border>
                     <Border Grid.Row="1" Style="{StaticResource SettingsCard}">
@@ -256,7 +269,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
-                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource SettingsCard}">
+                    <Border Name="PhotoCard" Grid.Row="1" Grid.Column="2" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <DockPanel>
                                 <Button Name="RemovePhoto" Click="ClearPhoto" DockPanel.Dock="Right" Style="{StaticResource Glyph}" VerticalAlignment="Top">
@@ -280,15 +293,15 @@
                             </Button>
                         </StackPanel>
                     </Border>
-                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource SettingsCard}">
+                    <Border Name="PaletteCard" Grid.Row="2" Grid.Column="2" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <DockPanel>
                                 <Button Name="MatchPhoto" Style="{StaticResource Plain}" DockPanel.Dock="Right" VerticalAlignment="Top" Click="MatchPalette"/>
                                 <TextBlock Name="PaletteTitle" Style="{StaticResource SectionTitle}"/>
                             </DockPanel>
                             <Grid>
-                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                <ui:ColorField x:Name="Spectrum" Width="240" Height="200" Cursor="Cross"/>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="55*"/><ColumnDefinition Width="45*"/></Grid.ColumnDefinitions>
+                                <ui:ColorField x:Name="Spectrum" MaxWidth="310" Height="200" Cursor="Cross"/>
                                 <StackPanel Grid.Column="1" Margin="14,4,0,0" VerticalAlignment="Center">
                                     <Button Name="BaseButton" Click="SelectSwatch" HorizontalContentAlignment="Stretch" Padding="10" Margin="0,0,0,8">
                                         <DockPanel>
@@ -306,6 +319,18 @@
                                 </StackPanel>
                             </Grid>
                             <Button Name="ApplyCustom" Background="{DynamicResource Accent}" Foreground="{DynamicResource Ink}" Margin="0,16,0,0" Click="ApplyPalette"/>
+                            <Border Height="1" Background="{DynamicResource Border}" Margin="0,18,0,14"/>
+                            <TextBlock Name="PresetsTitle" Style="{StaticResource SectionTitle}"/>
+                            <DockPanel>
+                                <Button Name="SavePreset" DockPanel.Dock="Right" Margin="8,0,0,0" Click="SaveCurrentPreset"/>
+                                <Border Background="{DynamicResource Surface}" CornerRadius="9" Padding="12,0">
+                                    <Grid>
+                                        <TextBlock Name="PresetHint" Style="{StaticResource Note}" IsHitTestVisible="False"/>
+                                        <TextBox Name="PresetName" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Accent}" MaxLength="32" TextChanged="PresetNameChanged"/>
+                                    </Grid>
+                                </Border>
+                            </DockPanel>
+                            <StackPanel Name="PresetList" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Border>
             </Grid>

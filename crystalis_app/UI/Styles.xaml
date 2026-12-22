@@ -20,7 +20,7 @@
     <Style x:Key="MetricCell" TargetType="StackPanel">
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Margin" Value="22,0,0,0"/>
-        <Setter Property="Width" Value="80"/>
+        <Setter Property="Width" Value="{DynamicResource CellWidth}"/>
     </Style>
     <Style TargetType="TextBlock">
         <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -309,8 +309,3 @@
         </Setter>
     </Style>
 </ResourceDictionary>
-
-
-
-
-
