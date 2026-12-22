@@ -51,6 +51,18 @@ internal static partial class Program
             Preferences.Theme = key;
             Themes.Apply(key);
             window.RefreshMotion();
+            if (key == "cave")
+            {
+                var cached = app.FindResource("Scene.cave");
+                Check(cached is DrawingImage { IsFrozen: true }, "Cave artwork cache is immutable");
+                Preferences.Motion = false;
+                window.RefreshMotion();
+                Check(ReferenceEquals(window.Scene.Source, cached), "Cave switch restores the cached still");
+                Preferences.Motion = true;
+                window.RefreshMotion();
+                Check(window.RamBar.Foreground == app.Resources["Secondary"] &&
+                    app.Resources["ScrollTint"] == app.Resources["Accent"], "Cave meter and scroll tint");
+            }
             if (SystemParameters.ClientAreaAnimation)
             {
                 var original = (DrawingImage)app.FindResource("Scene." + key);
@@ -312,7 +324,8 @@ internal static partial class Program
         var header = window.HeaderSurface;
         Check(window.Scene.ActualWidth >= window.Frame.ActualWidth - 1 &&
             window.Scene.ActualHeight >= window.Frame.ActualHeight - 1 &&
-            window.Scene.Stretch == Stretch.UniformToFill, "Landscape covers the resized window");
+            window.Scene.Stretch == Stretch.UniformToFill,
+            "Landscape covers the resized window");
         double inset = window.Panel.BorderThickness.Left;
         Check(Math.Abs(header.TranslatePoint(new Point(), window.Panel).X - inset) < 0.5 &&
               Math.Abs(Right(window.Panel) - Right(header) - inset) < 0.5,

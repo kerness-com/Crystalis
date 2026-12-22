@@ -2,7 +2,7 @@
 
 [Download for Windows x64](https://github.com/kerness-com/Crystalis/releases/latest) · [Build history](https://github.com/kerness-com/Crystalis/actions/workflows/windows.yml) · [Report a bug](https://github.com/kerness-com/Crystalis/issues/new/choose)
 
-Crystalis shows live CPU, memory and GPU usage, groups processes into trees and helps you manage installed applications. The interface supports English and Russian and includes seven themes.
+Crystalis shows live CPU, memory and GPU usage, groups processes into trees and helps you manage installed applications. The interface supports English and Russian and includes eight themes.
 
 ## Run on Windows x64
 
@@ -29,6 +29,10 @@ The console test runner exits nonzero on failure. Run it in an interactive Windo
 **build.bat** publishes under **dist\publish** and updates **dist\Crystalis.exe**. Re-run it after editing sources to refresh the packaged copy. After building, run **start.bat** to select the available build.
 
 Use `--profile` to measure process sampling, GPU counters and grouping. Use `--profile-ui` for selection, GPU sorting and reopening Apps in an off-screen window. Compare runs with similar item counts. UI timings include WPF layout but exclude frame presentation. Allocation counts cover the measuring thread only.
+
+## Cave
+
+The Cave theme generates new crystal formations on each launch. Turn off Animations for a still background. Hiding or minimizing the window pauses the animation.
 
 ## Controls and behavior
 

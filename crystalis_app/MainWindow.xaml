@@ -9,7 +9,7 @@
             <Image x:Name="Scene" Source="{DynamicResource ThemeScene}" Stretch="UniformToFill"
                    IsHitTestVisible="False" Focusable="False"/>
             <Rectangle x:Name="Dimmer" Fill="{DynamicResource Base}"/>
-            <Rectangle Fill="{DynamicResource Base}">
+            <Rectangle Name="Veil" Fill="{DynamicResource Base}">
                 <Rectangle.OpacityMask>
                     <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
                         <GradientStop Color="#AA000000" Offset="0"/>
@@ -121,7 +121,7 @@
                                         <ContentControl ContentTemplate="{StaticResource Check}" Content="{Binding}" DockPanel.Dock="Right" Margin="21,0,0,0" VerticalAlignment="Center"/>
                                         <StackPanel DockPanel.Dock="Right" Style="{StaticResource MetricCell}" Width="108">
                                             <TextBlock Name="RowMemory" Text="{Binding Amount}" Style="{StaticResource Readout}"/>
-                                            <ui:Meter Value="{Binding MemoryShare}" Foreground="{DynamicResource Text}"/>
+                                            <ui:Meter Value="{Binding MemoryShare}" Foreground="{DynamicResource MemoryTint}"/>
                                         </StackPanel>
                                         <StackPanel DockPanel.Dock="Right" Style="{StaticResource MetricCell}">
                                             <TextBlock Name="RowGpu" Text="{Binding Gpu}" Style="{StaticResource Readout}"/>

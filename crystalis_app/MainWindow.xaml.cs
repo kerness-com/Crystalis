@@ -77,6 +77,7 @@ public partial class MainWindow : Window
         Closed += async (_, _) =>
         {
             motion.Dispose();
+            caveMotion?.Dispose();
             Scene.Source = null;
             polling.Stop();
             lifetime.Cancel();
@@ -171,7 +172,8 @@ public partial class MainWindow : Window
     }
 
     private string ActionName => page switch { 1 => T("Uninstall", "Удалить"), _ => T("Close selected", "Завершить") };
-    private static string ThemeName(string key) => key == "current" ? T("Default", "Основная") : Themes.All[key].Title;
+    private static string ThemeName(string key) => key == "current" ? T("Default", "Основная") :
+        key == "cave" ? T("Cave","Пещера") : Themes.All[key].Title;
     private static Visibility Show(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
 
     private void Choose(object sender, RoutedEventArgs e)

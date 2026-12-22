@@ -22,7 +22,7 @@ public partial class MainWindow
     private void UpdateAppearanceLabels()
     {
         ThemeLabel.Text = T("COLOR THEME", "ЦВЕТОВАЯ ТЕМА");
-        AnimateScene.Content = T("Live background", "Живой фон");
+        AnimateScene.Content = T("Animations", "Анимации");
         LightLabel.Text = T("Brightness", "Яркость фона");
         LightValue.Text = $"{Brightness}%";
         GlassLabel.Text = T("Panel transparency", "Прозрачность панелей");
@@ -61,15 +61,22 @@ public partial class MainWindow
     }
 
     private readonly LandscapeMotion motion = new();
+    private Cave.Motion? caveMotion;
 
     internal void RefreshMotion()
     {
         motion.Dispose();
+        caveMotion?.Dispose();
+        caveMotion = null;
         var source = (DrawingImage)FindResource("ThemeScene");
+        bool cave = ReferenceEquals(Themes.Cavern?.Image, source);
+        Veil.Opacity = cave ? .18 : 1;
+        RamBar.SetResourceReference(ForegroundProperty, cave ? "Secondary" : "Text");
         bool animate = IsLoaded && IsVisible && Motion && Brightness > 0 && WindowState != WindowState.Minimized &&
             SystemParameters.ClientAreaAnimation && !lifetime.IsCancellationRequested;
+        if (animate && cave) caveMotion = new Cave.Motion(Themes.Cavern!, Frame);
         Scene.SetCurrentValue(System.Windows.Controls.Image.SourceProperty,
-            animate ? motion.Animate(source) : source);
+            caveMotion?.Image ?? (animate ? motion.Animate(source) : source));
     }
 }
 
