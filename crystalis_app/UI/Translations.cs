@@ -47,7 +47,7 @@ Installed applications|Aplicaciones instaladas|Installierte Apps|Applications in
 MEMORY|MEMORIA|SPEICHER|MÉMOIRE|MEMÓRIA|内存
 Maximize or restore|Maximizar o restaurar|Maximieren oder wiederherstellen|Agrandir ou restaurer|Maximizar ou restaurar|最大化或还原
 Mini monitor|Mini monitor|Mini-Anzeige|Mini moniteur|Mini monitor|迷你监视器
-Minimize to tray|Minimizar a la bandeja|In den Infobereich minimieren|Réduire dans la zone de notification|Minimizar para a área de notificação|最小化到托盘
+Minimize and close to tray|Minimizar y cerrar a la bandeja|Beim Schließen im Tray bleiben|Réduire et fermer dans la zone de notification|Minimizar e fechar na bandeja|最小化和关闭到托盘
 Moonlight|Luna|Mondlicht|Lune|Luar|月光
 NAME|NOMBRE|NAME|NOM|NOME|名称
 Needs attention|Atención|Hinweis|Attention|Atenção|需要注意

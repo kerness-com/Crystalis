@@ -148,6 +148,41 @@ internal static partial class Program
         Capture(menu,"tray");
         menu.Close();
         window.StartTray();
+        bool closed = false;
+        window.Closed += (_,_) => closed = true;
+        window.Opacity = 0;
+        void PressF11()
+        {
+            window.RaiseEvent(new System.Windows.Input.KeyEventArgs(System.Windows.Input.Keyboard.PrimaryDevice,
+                PresentationSource.FromVisual(window), Environment.TickCount, System.Windows.Input.Key.F11)
+                { RoutedEvent = System.Windows.Input.Keyboard.PreviewKeyDownEvent });
+            window.UpdateLayout();
+        }
+        var screen = System.Windows.Forms.Screen.FromHandle(new System.Windows.Interop.WindowInteropHelper(window).Handle);
+        var bounds = screen.Bounds;
+        var previous = new Rect(window.Left,window.Top,window.Width,window.Height);
+        PressF11();
+        var scale = VisualTreeHelper.GetDpi(window);
+        bool covered = Math.Abs(window.ActualWidth * scale.DpiScaleX - bounds.Width) < 1 &&
+            Math.Abs(window.ActualHeight * scale.DpiScaleY - bounds.Height) < 1;
+        PressF11();
+        window.Opacity = 1;
+        bool restored = Math.Abs(previous.Width - window.Width) < 1 && Math.Abs(previous.Height - window.Height) < 1;
+        window.Close();
+        Console.WriteLine($"Full monitor {covered}, restored {restored}, still running {window.IsLoaded}");
+        Check(!closed && !window.IsVisible, "Closing to tray keeps the window alive");
+        Check(covered && restored, "F11 covers the monitor and restores window size");
+        window.RestoreWindow();
+        void SetTray(bool value)
+        {
+            window.TraySwitch.IsChecked = value;
+            window.TraySwitch.RaiseEvent(new RoutedEventArgs(Button.ClickEvent,window.TraySwitch));
+        }
+        SetTray(false);
+        window.WindowState = WindowState.Minimized;
+        Check(window.IsVisible && window.WindowState == WindowState.Minimized, "Tray off keeps minimized taskbar window");
+        window.WindowState = WindowState.Normal;
+        SetTray(true);
         window.WindowState = WindowState.Minimized;
         Wait(() => !window.IsVisible);
         window.RestoreWindow();
@@ -431,7 +466,9 @@ internal static partial class Program
         Console.WriteLine($"Light {window.Light.Value} dimmer {window.Dimmer.Opacity} transparency {window.Transparency.Value} alpha {((SolidColorBrush)window.Panel.Background).Color.A}");
         Check(Math.Abs(window.Dimmer.Opacity - .55) < .001 &&
             ((SolidColorBrush)window.Panel.Background).Color.A == 204, "Live brightness and panel transparency");
+        SetTray(false);
         window.Close();
+        Check(closed, "Tray disabled closes the window");
         app.Shutdown();
     }
 

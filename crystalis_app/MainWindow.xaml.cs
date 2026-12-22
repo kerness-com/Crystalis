@@ -65,11 +65,18 @@ public partial class MainWindow : Window
             if (WindowState != WindowState.Minimized) beforeMinimize = WindowState;
             else if (ToTray && tray != null) Hide();
             bool max = WindowState == WindowState.Maximized;
-            Frame.Margin = new(max ? 8 : 1);
+            Frame.Margin = new(savedPlacement != null ? 0 : max ? 8 : 1);
             MaxIcon.Kind = max ? Symbol.Restore : Symbol.Maximize;
         };
         Closing += (_, e) =>
         {
+            if (ToTray && tray != null && !quitRequested)
+            {
+                e.Cancel = true;
+                SaveAppearance(this, EventArgs.Empty);
+                Hide();
+                return;
+            }
             if (busy)
             {
                 e.Cancel = true;
@@ -80,6 +87,7 @@ public partial class MainWindow : Window
         Closed += async (_, _) =>
         {
             SaveAppearance(this,EventArgs.Empty);
+            widget?.Close();
             DisposeTray();
             daylight.Stop();
             motion.Dispose();
@@ -119,7 +127,7 @@ public partial class MainWindow : Window
 
     private void Start(object sender, RoutedEventArgs e)
     {
-        if (ShowInTaskbar) StartTray();
+        if (ShowInTaskbar && ToTray) StartTray();
         polling.Tick += async (_, _) => { if (!scanningProcesses) await Sample(); };
         UpdatePolling();
         if (Preferences.Theme == "custom" && Themes.PhotoError != null) Notify(Level.Warning, Themes.PhotoError);
@@ -131,13 +139,22 @@ public partial class MainWindow : Window
     }
 
     private void Minimize(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
-    private void Maximize(object sender, RoutedEventArgs e) => WindowState =
-        WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    private void Maximize(object sender, RoutedEventArgs e)
+    {
+        if (savedPlacement != null) LeaveFullscreen();
+        else WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+    }
     private void Exit(object sender, RoutedEventArgs e) => Close();
 
     private async void Keys(object sender, KeyEventArgs e)
     {
         if (busy) return;
+        if (e.Key == Key.F11 || e.Key == Key.Escape && savedPlacement != null && !Picker.IsOpen)
+        {
+            if (!e.IsRepeat) ToggleFullscreen();
+            e.Handled = true;
+            return;
+        }
         if (page == 2 && e.Key != Key.Escape) return;
         if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {

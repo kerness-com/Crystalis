@@ -10,11 +10,20 @@ namespace Crystalis;
 public partial class MainWindow
 {
     private Forms.NotifyIcon? tray;
+    private bool quitRequested;
+
+    private void Quit()
+    {
+        quitRequested = true;
+        Close();
+    }
+
     private WindowState beforeMinimize = WindowState.Normal;
     private Window? trayMenu;
     private MiniMonitor? widget;
     internal void StartTray()
     {
+        if (tray != null || !ToTray) return;
         using var stream = Application.GetResourceStream(new Uri("pack://application:,,,/Crystalis;component/Assets/crystalis.ico")).Stream;
         tray = new Forms.NotifyIcon { Icon = new System.Drawing.Icon(stream, 32, 32), Text = "Crystalis", Visible = true };
         tray.MouseClick += (_,e) =>
@@ -26,7 +35,6 @@ public partial class MainWindow
 
     private void DisposeTray()
     {
-        widget?.Close();
         trayMenu?.Close();
         var icon = tray?.Icon;
         tray?.Dispose();
@@ -79,7 +87,7 @@ public partial class MainWindow
         foreach (var key in Themes.Presets)
             Add((key == Preferences.Theme ? "✓  " : "     ") + ThemeName(key), () => ChangeTheme(key), !busy && IsEnabled, key == Preferences.Theme);
         list.Children.Add(new Separator());
-        Add(T("Exit","Выход"),Close,IsEnabled);
+        Add(T("Exit","Выход"),Quit,IsEnabled);
         menu.PreviewKeyDown += (_,e) => { if (e.Key == System.Windows.Input.Key.Escape) menu.Close(); };
         return menu;
     }

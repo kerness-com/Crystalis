@@ -16,7 +16,7 @@ Download **Crystalis.exe** and open it. The standalone build includes the .NET r
 
 Open the Settings tab to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. Choose a preset from the top menu. To make a custom theme, click + under My background in Settings. Crystalis samples the photo and stores a resized copy at `%LOCALAPPDATA%\Crystalis\Background.png`. Remove photo clears that copy. Edit Base or Accent with the color square, hue strip or RGB inputs. Click Apply custom theme to save the colors or return to the saved photo after using a preset. Colors are adjusted for contrast.
 
-Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a mini monitor with its own themed header (drag to move, click × to close) with 60 samples, or Exit. Disable minimize-to-tray in Settings to keep the taskbar button. Closing the main window exits.
+Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a mini monitor with its own themed header (drag to move, click × to close) with 60 samples, or Exit. With tray mode enabled, closing the main window hides it. Use Exit from the tray menu to quit. Disable tray mode in Settings to remove the icon, minimize to the taskbar and quit on close.
 
 ## Find out what's slowing down your PC
 
@@ -42,6 +42,7 @@ The quick check looks at the registered install location, executable when known,
 | Shortcut | Action |
 | --- | --- |
 | Ctrl+F | Focus search |
+| F11 | Toggle fullscreen including the taskbar area. Esc returns to the previous size. |
 | F5 | Refresh the current tab |
 | Esc | Clear search or dismiss a warning |
 

@@ -60,7 +60,7 @@ public partial class MainWindow
         GeneralTitle.Text = T("General","Основные");
         var language = LanguagesList.FirstOrDefault(l => l.Code == Preferences.Language, LanguagesList[1]);
         Languages.Content = LanguageLabel(language.Code,language.Name,true);
-        TraySwitch.Content = T("Minimize to tray","Сворачивать в трей");
+        TraySwitch.Content = T("Minimize and close to tray","Сворачивать и закрывать в трей");
         TraySwitch.IsChecked = ToTray;
         LookTitle.Text = T("Appearance","Оформление");
         MotionSwitch.Content = T("Animations","Анимации");
@@ -111,6 +111,9 @@ public partial class MainWindow
     private void TrayChanged(object sender, RoutedEventArgs e)
     {
         ToTray = TraySwitch.IsChecked == true;
+        if (ToTray) StartTray();
+        else DisposeTray();
+        UpdatePolling();
         Persist("tray",ToTray ? "1" : "0");
     }
 
