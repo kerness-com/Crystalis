@@ -56,6 +56,26 @@ internal static partial class Program
         Check(Descendants(settings).OfType<Slider>().Count() == 2, "Settings sliders");
         Capture(settings, "settings");
         settings.Close();
+        var mini = new MiniMonitor { Left = -10000, ShowActivated = false };
+        mini.Show();
+        for (int i = 0; i < 65; i++) mini.Record(i, null, 62);
+        Check(Descendants(mini).OfType<System.Windows.Shapes.Polyline>().First().Points.Count == 60, "Widget history");
+        Capture(mini,"widget");
+        mini.Close();
+        var menu = window.CreateTrayMenu();
+        menu.Left = -10000;
+        menu.ShowActivated = false;
+        menu.Show();
+        menu.UpdateLayout();
+        Check(Descendants(menu).OfType<Button>().Count() == Themes.All.Count + 4, "Tray theme options");
+        Capture(menu,"tray");
+        menu.Close();
+        window.StartTray();
+        window.WindowState = WindowState.Minimized;
+        Wait(() => !window.IsVisible);
+        window.RestoreWindow();
+        Wait(() => window.IsVisible && window.WindowState == WindowState.Normal);
+        Check(window.IsVisible, "Restore after minimizing to tray");
         var packaged = window.Rows.Items.OfType<ItemRow>().FirstOrDefault(r =>
             r.IconPath.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) &&
             Crystalis.Applications.Store.ProcessLogo(r.IconPath) != "");
@@ -219,6 +239,8 @@ internal static partial class Program
         }
         window.Width = 900;
         window.Height = 620;
+        window.UpdateLayout();
+        Console.WriteLine($"Restored window {window.WindowState}, width {window.ActualWidth}, target {window.Width}");
         Wait(() => window.ActualWidth == 900);
         WaitForAnimation();
         CheckColumns(window);

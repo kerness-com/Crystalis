@@ -82,6 +82,8 @@ public partial class MainWindow
                     Populate();
                 })));
             general.Children.Add(languageButton);
+            Switch(general,T("Minimize to tray","Сворачивать в трей"),ToTray,
+                value => { ToTray = value; Persist("tray",value ? "1" : "0"); });
             var look = Section(T("Appearance","Оформление"));
             var preview = new Button { Padding = new(0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
             var banner = new Border { Height = 88, CornerRadius = new(10) };

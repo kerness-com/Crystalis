@@ -16,6 +16,8 @@ Download **Crystalis.exe** and open it. The standalone build includes the .NET r
 
 Open Settings (gear) to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. With animations enabled, Cave shifts crystal colors with CPU or GPU load. Custom samples a local photo or uses a two-color gradient. Keep the photo at its original path. Colors are adjusted for contrast.
 
+Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a draggable mini monitor with 60 samples, or Exit. Disable minimize-to-tray in Settings to keep the taskbar button. Closing the main window exits.
+
 ## Find out what's slowing down your PC
 
 Open **Processes** and sort by CPU, GPU, or memory. Expand a row to see which child processes account for the total. Right-click a process to open its file location or restart it without command-line arguments.

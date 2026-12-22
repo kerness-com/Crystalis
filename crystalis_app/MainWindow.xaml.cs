@@ -62,6 +62,8 @@ public partial class MainWindow : Window
         {
             UpdatePolling();
             RefreshMotion();
+            if (WindowState != WindowState.Minimized) beforeMinimize = WindowState;
+            else if (ToTray && tray != null) Hide();
             bool max = WindowState == WindowState.Maximized;
             Frame.Margin = new(max ? 8 : 1);
             MaxIcon.Kind = max ? Symbol.Restore : Symbol.Maximize;
@@ -77,6 +79,7 @@ public partial class MainWindow : Window
         };
         Closed += async (_, _) =>
         {
+            DisposeTray();
             daylight.Stop();
             motion.Dispose();
             caveMotion?.Dispose();
@@ -114,6 +117,7 @@ public partial class MainWindow : Window
 
     private void Start(object sender, RoutedEventArgs e)
     {
+        if (ShowInTaskbar) StartTray();
         polling.Tick += async (_, _) => { if (!scanningProcesses) await Sample(); };
         UpdatePolling();
         if (Preferences.Theme == "custom" && Themes.PhotoError != null) Notify(Level.Warning, Themes.PhotoError);

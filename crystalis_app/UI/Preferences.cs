@@ -10,6 +10,7 @@ internal static class Preferences
     internal const string DefaultTheme = "cave";
     public static string Theme { get; set; } = DefaultTheme;
     internal static int Brightness = 100, Transparency = 35;
+    internal static bool ToTray = true;
     internal static bool Motion = true;
     internal static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase);
     internal static string Language = "en";
@@ -38,6 +39,7 @@ internal static class Preferences
             if (settings.GetValue("theme") is string name) Theme = ResolveTheme(name);
             if (settings.GetValue("brightness") is int light) Brightness = Math.Clamp(light, 0, 100);
             if (settings.GetValue("transparency") is int alpha) Transparency = Math.Clamp(alpha, 0, 55);
+            ToTray = settings.GetValue("tray") as string != "0";
             Motion = settings.GetValue("motion") is not 0;
             Language = settings.GetValue("language") as string ?? "en";
             Photo = settings.GetValue("photo") as string ?? "";

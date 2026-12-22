@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -10,7 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
-    <Resource Include="Assets/crystalis.png;Assets/Themes/*.png" />
+    <Resource Include="Assets/crystalis.ico;Assets/crystalis.png;Assets/Themes/*.png" />
     <InternalsVisibleTo Include="Crystalis.Tests" />
     <Using Include="System.IO" />
   </ItemGroup>

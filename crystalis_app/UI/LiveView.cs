@@ -56,18 +56,18 @@ public partial class MainWindow
 
     private void UpdatePolling()
     {
-        polling.IsEnabled = IsLoaded && IsVisible && page == 0 && WindowState != WindowState.Minimized &&
+        polling.IsEnabled = IsLoaded && (tray != null || widget != null || IsVisible && page == 0 && WindowState != WindowState.Minimized) &&
             !lifetime.IsCancellationRequested;
     }
     private sealed record SampleFrame((double? Cpu, int? Ram) Usage, GpuSnapshot? Engines,
-        List<ProcessSample> Processes, long? TotalPhysicalBytes);
+        List<ProcessSample>? Processes, long? TotalPhysicalBytes);
 
     private Task<SampleFrame>? initialFrame;
 
-    private Task<SampleFrame> ReadFrame(bool first = false) => Task.Run(() =>
+    private Task<SampleFrame> ReadFrame(bool first = false, bool metricsOnly = false) => Task.Run(() =>
     {
         var usage = system.Read();
-        var processes = monitor.Sample(lifetime.Token);
+        var processes = metricsOnly ? null : monitor.Sample(lifetime.Token);
         // Never block the process list on Windows performance counter initialization.
         GpuSnapshot? engines = null;
         if (!first && gpuCounter.IsCompletedSuccessfully)
@@ -85,11 +85,15 @@ public partial class MainWindow
         scanningProcesses = true;
         try
         {
-            var pending = initialFrame ?? ReadFrame();
+            var pending = initialFrame ?? ReadFrame(metricsOnly: page != 0 || !IsVisible || WindowState == WindowState.Minimized);
             initialFrame = null;
             if (!pending.IsCompleted && tree.Groups.Length == 0) Render();
             var frame = await pending;
-            if (page != 0 || busy || lifetime.IsCancellationRequested || resample) return;
+            if (busy || lifetime.IsCancellationRequested || resample) return;
+            widget?.Record(frame.Usage.Cpu, frame.Engines?.Overall, frame.Usage.Ram);
+            if (tray != null)
+                tray.Text = $"Crystalis   CPU {Percent(frame.Usage.Cpu)}   GPU {Percent(frame.Engines?.Overall)}   RAM {Percent(frame.Usage.Ram)}";
+            if (page != 0 || !IsVisible || WindowState == WindowState.Minimized || frame.Processes == null) return;
             (cpu, ram) = frame.Usage;
             gpu = frame.Engines;
             physicalMemory = frame.TotalPhysicalBytes;
@@ -113,7 +117,7 @@ public partial class MainWindow
                 resample = false;
                 if (page == 0 && !busy) _ = Sample();
             }
-            else if (page == 0 && !busy) Render();
+            else if (page == 0 && !busy && IsVisible && WindowState != WindowState.Minimized) Render();
         }
     }
 
