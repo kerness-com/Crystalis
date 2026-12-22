@@ -5,32 +5,33 @@ namespace Crystalis.Monitoring;
 internal sealed class SystemLoad
 {
     [StructLayout(LayoutKind.Sequential)]
-    private struct MemoryStatus
+    private struct SystemSample
     {
-        public int Size, Load;
-        public long Total, Available, TotalPage, AvailablePage, Virtual, AvailableVirtual, Extended;
+        public long Idle, Total, Physical;
+        public int Ram, Valid;
     }
-    [DllImport("kernel32")]
-    private static extern bool GlobalMemoryStatusEx(ref MemoryStatus memory);
-    [DllImport("kernel32")]
-    private static extern bool GetSystemTimes(out long idle, out long kernel, out long user);
-    private (long Idle, long Total)? previous;
+
+    [DllImport("crystalis_snapshot", EntryPoint = "read_system", ExactSpelling = true)]
+    [DefaultDllImportSearchPaths(DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.SafeDirectories)]
+    private static extern void ReadSystem(out SystemSample sample, int stride);
+
+    private SystemSample previous;
     internal long? TotalPhysicalBytes { get; private set; }
 
     public (double? Cpu, int? Ram) Read()
     {
+        ReadSystem(out var sample, Marshal.SizeOf<SystemSample>());
         double? cpu = null;
-        if (GetSystemTimes(out long idle, out long kernel, out long user))
+        if ((sample.Valid & 1) != 0)
         {
-            long total = kernel + user;
-            if (previous is { } last && last.Total < total)
-                cpu = Math.Clamp(100d * (1 - (double)(idle - last.Idle) / (total - last.Total)), 0, 100);
-            previous = (idle, total);
+            if (previous.Total > 0 && previous.Total < sample.Total)
+                cpu = Math.Clamp(100d * (1 - (double)(sample.Idle - previous.Idle) /
+                    (sample.Total - previous.Total)), 0, 100);
+            previous = sample;
         }
-        var ram = new MemoryStatus { Size = Marshal.SizeOf<MemoryStatus>() };
-        bool valid = GlobalMemoryStatusEx(ref ram) && ram.Total > 0;
-        TotalPhysicalBytes = valid ? ram.Total : null;
-        return (cpu, valid ? ram.Load : null);
+        bool hasMemory = (sample.Valid & 2) != 0;
+        TotalPhysicalBytes = hasMemory ? sample.Physical : null;
+        return (cpu, hasMemory ? sample.Ram : null);
     }
 }
 

@@ -55,6 +55,12 @@ internal static partial class Program
             Preferences.Theme = key;
             Themes.Apply(key);
             window.RefreshMotion();
+            var artwork = (DrawingGroup)((DrawingImage)app.FindResource("Scene." + key)).Drawing;
+            var images = key == "cave" ? new[] { (ImageDrawing)app.FindResource("Cave.Gallery") }
+                : artwork.Children.Cast<ImageDrawing>().ToArray();
+            Check(images.Length > 0 && images.All(image => image.ImageSource is
+                System.Windows.Media.Imaging.BitmapSource { PixelWidth: > 0, PixelHeight: > 0 }),
+                "Embedded PNG layers " + key);
             if (key == "cave")
             {
                 var cached = app.FindResource("Scene.cave");
@@ -244,11 +250,16 @@ internal static partial class Program
         WaitForAnimation();
         foreach (var key in Themes.All.Keys)
         {
+            Preferences.Theme = key;
             Themes.Apply(key);
+            window.RefreshMotion();
             window.Theme.Content = Themes.All[key].Title;
+            WaitForAnimation();
             Capture(window, "apps-" + key);
         }
+        Preferences.Theme = "current";
         Themes.Apply("current");
+        window.RefreshMotion();
         window.Theme.Content = Themes.All["current"].Title;
         Capture(window, "apps");
         var originalTiles = window.Tiles.ItemsSource;

@@ -24,7 +24,7 @@
         <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Background="{DynamicResource Glass}">
             <Grid Margin="22,0,9,0">
                 <StackPanel Orientation="Horizontal">
-                    <Image Width="36" Height="36" Source="{StaticResource CrystalisMark}"/>
+                    <Image Width="36" Height="36" Source="/Crystalis;component/Assets/crystalis.png"/>
                     <StackPanel VerticalAlignment="Center" Margin="11,0">
                         <TextBlock Text="Crystalis" FontWeight="Bold" FontSize="18"/>
                         <TextBlock x:Name="Tagline" FontSize="10" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>

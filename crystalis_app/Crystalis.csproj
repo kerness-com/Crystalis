@@ -8,7 +8,7 @@
     <ApplicationIcon>Assets/crystalis.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <Page Remove="Assets/Scenes.xaml" />
+    <Resource Include="Assets/crystalis.png;Assets/Themes/*.png" />
     <InternalsVisibleTo Include="Crystalis.Tests" />
     <Using Include="System.IO" />
   </ItemGroup>

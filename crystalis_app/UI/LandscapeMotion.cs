@@ -4,7 +4,7 @@ using System.Windows.Media.Animation;
 
 namespace Crystalis.UI;
 
-// Layer names live on the original artwork. Share every static drawing with the frozen resource.
+// Reuse the frozen PNG layers. Only their transforms and opacity change.
 public sealed class LandscapeMotion : IDisposable
 {
     public static readonly DependencyProperty LayerProperty = DependencyProperty.RegisterAttached(
@@ -26,26 +26,59 @@ public sealed class LandscapeMotion : IDisposable
     {
         var original = (DrawingGroup)source.Drawing;
         var scene = new DrawingGroup { ClipGeometry = original.ClipGeometry };
-        foreach (GeometryDrawing drawing in original.Children)
+        int index = 0;
+        foreach (ImageDrawing drawing in original.Children)
         {
             string? layer = GetLayer(drawing);
-            if (layer == null) { scene.Children.Add(drawing); continue; }
+            if (layer == null)
+            {
+                scene.Children.Add(drawing);
+                index = 0;
+                continue;
+            }
             if (layer == "Petals")
             {
-                AddPetals(scene, drawing);
+                AddPetals(scene);
                 continue;
             }
-            if (layer is "Stars" or "Forest" or "Drops")
-            {
-                AddFragments(scene, drawing, layer);
-                if (layer == "Stars") AddMeteor(scene);
-                continue;
-            }
-            var group = new DrawingGroup();
-            group.Children.Add(drawing);
+            var group = new DrawingGroup { Children = { drawing } };
             scene.Children.Add(group);
+            int i = index++;
+            double phase = i * .61803399 % 1;
             switch (layer)
             {
+                case "Stars":
+                {
+                    Loop(group, DrawingGroup.OpacityProperty, 0, 1, 2 + i * .63, phase);
+                    var drift = new TranslateTransform();
+                    group.Transform = drift;
+                    Loop(drift, TranslateTransform.XProperty, -24, 24, 19 + i, phase);
+                    if (i == 0) AddMeteor(scene);
+                    break;
+                }
+                case "Forest":
+                {
+                    var sway = new SkewTransform(0, 0, 600, drawing.Bounds.Top + drawing.Bounds.Height * .57);
+                    group.Transform = sway;
+                    double depth = drawing.Bounds.Height / 500;
+                    Loop(sway, SkewTransform.AngleXProperty, -1.8, 2.7, 2.6 + phase + depth, phase + depth);
+                    break;
+                }
+                case "Drops":
+                {
+                    var jet = new TranslateTransform();
+                    group.Transform = jet;
+                    double cycle = 1.45 + phase;
+                    Loop(jet, TranslateTransform.XProperty, 0, (i % 2 == 0 ? 1 : -1) * (65 + 84 * phase), cycle, phase, false);
+                    var arc = new DoubleAnimation(0, -75 - 103 * phase, TimeSpan.FromSeconds(cycle / 2))
+                    {
+                        AutoReverse = true, BeginTime = TimeSpan.FromSeconds(-cycle * phase),
+                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
+                    };
+                    Play(jet, TranslateTransform.YProperty, arc);
+                    Loop(group, DrawingGroup.OpacityProperty, 0, 1, cycle / 2, phase);
+                    break;
+                }
                 case "Cloud":
                     var plume = new SkewTransform(0, 0, 490, 315);
                     group.Transform = plume;
@@ -96,7 +129,7 @@ public sealed class LandscapeMotion : IDisposable
         Play(meteor, DrawingGroup.OpacityProperty, fade);
     }
 
-    private void AddPetals(DrawingGroup scene, GeometryDrawing drawing)
+    private void AddPetals(DrawingGroup scene)
     {
         // Points on the lower edges of the blossom clusters in Scene.sakura.
         Point[] branches =
@@ -107,10 +140,8 @@ public sealed class LandscapeMotion : IDisposable
             new(916, 215), new(952, 307), new(977, 382), new(1031, 386),
             new(1077, 313), new(1123, 290)
         ];
-        var shape = PathGeometry.CreateFromGeometry(drawing.Geometry).Figures[0];
-        var petal = new GeometryDrawing(drawing.Brush, drawing.Pen, new PathGeometry([shape]));
-        petal.Freeze();
-        var start = shape.StartPoint;
+        var petal = (ImageDrawing)Application.Current.FindResource("Sakura.Petal");
+        var start = petal.Rect.BottomLeft;
         for (int i = 0; i < branches.Length; i++)
         {
             var branch = branches[i];
@@ -130,55 +161,6 @@ public sealed class LandscapeMotion : IDisposable
             Loop(fall, TranslateTransform.XProperty, 0, -130 - i * 53 % 175, duration, phase, false);
             Loop(wind, TranslateTransform.XProperty, -13, 13, 1.4 + i * .05, phase);
             Loop(group, DrawingGroup.OpacityProperty, 0, 1, duration / 2, phase);
-        }
-    }
-
-    private void AddFragments(DrawingGroup scene, GeometryDrawing drawing, string layer)
-    {
-        // Preserve the existing Beziers and their coordinates. Stagger small groups to bound clock count.
-        var figures = PathGeometry.CreateFromGeometry(drawing.Geometry).Figures;
-        int batches = Math.Min(figures.Count, layer switch { "Stars" => 6, "Forest" => 5, "Drops" => 6, _ => 9 });
-        for (int i = 0; i < batches; i++)
-        {
-            var path = new PathGeometry();
-            for (int j = i; j < figures.Count; j += batches) path.Figures.Add(figures[j]);
-            path.Freeze();
-            var fragment = new GeometryDrawing(drawing.Brush, drawing.Pen, path);
-            fragment.Freeze();
-            var group = new DrawingGroup();
-            group.Children.Add(fragment);
-            scene.Children.Add(group);
-            double phase = i * .61803399 % 1;
-            if (layer == "Stars")
-            {
-                Loop(group, DrawingGroup.OpacityProperty, 0, 1, 2 + i * .63, phase);
-                var drift = new TranslateTransform();
-                group.Transform = drift;
-                Loop(drift, TranslateTransform.XProperty, -24, 24, 19 + i, phase);
-                continue;
-            }
-            if (layer == "Forest")
-            {
-                var sway = new SkewTransform(0, 0, 600, drawing.Bounds.Top + drawing.Bounds.Height * .57);
-                group.Transform = sway;
-                double depth = drawing.Bounds.Height / 500;
-                Loop(sway, SkewTransform.AngleXProperty, -1.8, 2.7, 2.6 + phase + depth, phase + depth);
-                continue;
-            }
-            if (layer == "Drops")
-            {
-                var jet = new TranslateTransform();
-                group.Transform = jet;
-                double cycle = 1.45 + phase;
-                Loop(jet, TranslateTransform.XProperty, 0, (i % 2 == 0 ? 1 : -1) * (65 + 84 * phase), cycle, phase, false);
-                var arc = new DoubleAnimation(0, -75 - 103 * phase, TimeSpan.FromSeconds(cycle / 2))
-                {
-                    AutoReverse = true, BeginTime = TimeSpan.FromSeconds(-cycle * phase),
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
-                };
-                Play(jet, TranslateTransform.YProperty, arc);
-                Loop(group, DrawingGroup.OpacityProperty, 0, 1, cycle / 2, phase);
-            }
         }
     }
 

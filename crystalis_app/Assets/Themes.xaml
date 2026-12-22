@@ -1,0 +1,69 @@
+<ResourceDictionary xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:Crystalis.UI" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+    <ImageDrawing Rect="0,0,1200,820" ImageSource="/Crystalis;component/Assets/Themes/cave-stone-0-0.png" x:Key="Cave.Gallery" />
+    <DrawingImage x:Key="Scene.sakura">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0 0H1200V820H0Z">
+                <ImageDrawing Rect="0,0,1371,820" ImageSource="/Crystalis;component/Assets/Themes/sakura-static-1-0.png" />
+                <ImageDrawing Rect="214,312,854,358" ImageSource="/Crystalis;component/Assets/Themes/sakura-petals-2-0.png" ui:LandscapeMotion.Layer="Petals" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <ImageDrawing Rect="303,433,13,8" ImageSource="/Crystalis;component/Assets/Themes/sakura-petal-3-0.png" x:Key="Sakura.Petal" />
+    <DrawingImage x:Key="Scene.current">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0 0H1200V820H0Z">
+                <ImageDrawing Rect="0,0,1200,820" ImageSource="/Crystalis;component/Assets/Themes/current-static-4-0.png" />
+                <ImageDrawing Rect="36,34,1151,409" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-0.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="30,4,1139,428" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-1.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="15,27,1135,424" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-2.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="2,7,1050,426" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-3.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="43,20,1052,370" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-4.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="93,11,1047,418" ImageSource="/Crystalis;component/Assets/Themes/current-stars-5-5.png" ui:LandscapeMotion.Layer="Stars" />
+                <ImageDrawing Rect="0,203,1200,617" ImageSource="/Crystalis;component/Assets/Themes/current-static-6-0.png" />
+                <ImageDrawing Rect="83,584,1218,163" ImageSource="/Crystalis;component/Assets/Themes/current-reflection-7-0.png" ui:LandscapeMotion.Layer="Reflection" />
+                <ImageDrawing Rect="0,501,1200,203" ImageSource="/Crystalis;component/Assets/Themes/current-static-8-0.png" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.molten">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0 0H1200V820H0Z">
+                <ImageDrawing Rect="0,0,1200,820" ImageSource="/Crystalis;component/Assets/Themes/molten-static-9-0.png" />
+                <ImageDrawing Rect="450,-65,900,393" ImageSource="/Crystalis;component/Assets/Themes/molten-cloud-10-0.png" ui:LandscapeMotion.Layer="Cloud" />
+                <ImageDrawing Rect="0,299,1200,521" ImageSource="/Crystalis;component/Assets/Themes/molten-static-11-0.png" />
+                <ImageDrawing Rect="473,283,11,19" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-0.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="485,290,8,12" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-1.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="497,286,11,16" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-2.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="465,293,8,10" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-3.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="525,294,12,11" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-4.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="447,289,8,11" ImageSource="/Crystalis;component/Assets/Themes/molten-drops-12-5.png" ui:LandscapeMotion.Layer="Drops" />
+                <ImageDrawing Rect="0,402,1200,418" ImageSource="/Crystalis;component/Assets/Themes/molten-static-13-0.png" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.pine">
+        <DrawingImage.Drawing>
+            <DrawingGroup ClipGeometry="M0 0H1200V820H0Z">
+                <ImageDrawing Rect="-5,0,1221,825" ImageSource="/Crystalis;component/Assets/Themes/pine-static-14-0.png" />
+                <ImageDrawing Rect="-16,303,1239,522" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-15-0.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="8,326,1148,499" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-15-1.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="23,318,1151,507" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-15-2.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="42,305,1150,520" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-15-3.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="59,332,1143,493" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-15-4.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="0,375,1200,450" ImageSource="/Crystalis;component/Assets/Themes/pine-static-16-0.png" />
+                <ImageDrawing Rect="-12,367,1182,458" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-17-0.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="-6,317,1199,508" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-17-1.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="25,339,1206,486" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-17-2.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="51,337,1078,488" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-17-3.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="93,421,1051,404" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-17-4.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="0,493,1200,332" ImageSource="/Crystalis;component/Assets/Themes/pine-static-18-0.png" />
+                <ImageDrawing Rect="-62,323,1253,532" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-19-0.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="-7,255,1298,589" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-19-1.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="54,363,978,462" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-19-2.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="147,575,910,257" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-19-3.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="184,297,985,549" ImageSource="/Crystalis;component/Assets/Themes/pine-forest-19-4.png" ui:LandscapeMotion.Layer="Forest" />
+                <ImageDrawing Rect="0,657,1200,201" ImageSource="/Crystalis;component/Assets/Themes/pine-static-20-0.png" />
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

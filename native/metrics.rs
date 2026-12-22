@@ -74,3 +74,44 @@ pub unsafe extern "system" fn read_metrics(
     }
     1
 }
+
+#[repr(C)]
+struct MemoryStatus {
+    size: u32,
+    load: u32,
+    total: u64,
+    remaining_fields: [u64; 6],
+}
+
+#[repr(C)]
+pub struct SystemSample {
+    idle: u64,
+    total: u64,
+    physical: u64,
+    ram: u32,
+    valid: u32,
+}
+
+#[link(name = "kernel32", kind = "raw-dylib")]
+unsafe extern "system" {
+    fn GetSystemTimes(idle: *mut u64, kernel: *mut u64, user: *mut u64) -> i32;
+    fn GlobalMemoryStatusEx(status: *mut MemoryStatus) -> i32;
+}
+
+// The two counters can fail independently. Bit 0 indicates CPU times, bit 1 memory.
+#[unsafe(no_mangle)]
+pub unsafe extern "system" fn read_system(out: *mut SystemSample, stride: u32) {
+    if out.is_null() || !out.is_aligned() || stride as usize != size_of::<SystemSample>() { return; }
+    let (mut idle, mut kernel, mut user) = (0, 0, 0);
+    let mut memory = MemoryStatus {
+        size: size_of::<MemoryStatus>() as u32, load: 0, total: 0, remaining_fields: [0; 6],
+    };
+    let cpu_ok = unsafe { GetSystemTimes(&mut idle, &mut kernel, &mut user) } != 0;
+    let ram_ok = unsafe { GlobalMemoryStatusEx(&mut memory) } != 0 && memory.total > 0;
+    unsafe {
+        out.write(SystemSample {
+            idle, total: kernel.saturating_add(user), physical: memory.total, ram: memory.load,
+            valid: cpu_ok as u32 | ((ram_ok as u32) << 1),
+        });
+    }
+}

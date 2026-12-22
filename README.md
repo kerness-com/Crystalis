@@ -48,7 +48,11 @@ Save your work before uninstalling. After confirmation, Crystalis asks matching 
 - Removal may affect all users, require a restart or delete app data. Back up important files first. Additional folder cleanup only covers a verified, unchanged, empty MSI install directory with an exact product name under a recognized programs root. Crystalis does not recursively erase folders matched by name.
 - **Close selected** immediately terminates the selected processes, including any hidden by search. Unsaved work can be lost. Crystalis checks identity, ownership and protection before closing each process. A successful close refreshes the list silently. Errors and other notices appear below the list. Uninstallation requires a ten-second confirmation.
 
-The Rust sampler enumerates processes and reads their token owner, CPU times and working set from Windows. C# retains the process handles and validates ownership, session, critical status, path and creation time independently before termination.
+The Rust sampler reads system CPU times and physical memory usage. It enumerates processes and reads their token owner, CPU times and working set from Windows. C# retains the process handles and validates ownership, session, critical status, path and creation time independently before termination.
+
+## Theme artwork
+
+Edit the vectors in [tools/artwork/vectors](tools/artwork/vectors), then run `python tools/artwork/export.py` on Windows before rebuilding. The project embeds the exported PNG layers. Python is only needed when changing artwork.
 
 ## Code map
 
@@ -56,7 +60,7 @@ The Rust sampler enumerates processes and reads their token owner, CPU times and
 | --- | --- |
 | Project and startup | Crystalis.sln, crystalis_app/Crystalis.csproj, App.xaml and App.xaml.cs |
 | Window and shared controls | MainWindow.xaml, MainWindow.xaml.cs, UI/Styles.xaml, UI/Preferences.cs, UI/ItemRow.cs, UI/Meter.cs |
-| Icon source and export | Assets/Mark.xaml, Assets/ExportIcon.ps1, Assets/Icon.md |
+| Theme artwork and icon | [Artwork exporter](tools/artwork/README.md), Assets/Themes.xaml, Assets/Themes/*.png |
 | Interaction and confirmation | UI/LiveView.cs, UI/Selection.cs, UI/Actions.cs, UI/Confirm.xaml and its code-behind |
 | Sampling and identity | native/snapshot.rs, native/metrics.rs, Monitoring/ProcessMonitor.cs, Monitoring/ProcessTree.cs, Monitoring/SystemLoad.cs |
 | Inventory and removal | Applications/Inventory.cs, Applications/Msi.cs, Applications/Store.cs, Applications/DesktopPackage.cs, Applications/Removal.cs |

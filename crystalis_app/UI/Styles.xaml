@@ -1,8 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="clr-namespace:Crystalis.UI">
     <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="/Crystalis;component/Assets/Mark.xaml"/>
-        <ResourceDictionary Source="/Crystalis;component/Assets/Landscapes.xaml"/>
-        <ResourceDictionary Source="/Crystalis;component/Assets/Cavern.xaml"/>
+        <ResourceDictionary Source="/Crystalis;component/Assets/Themes.xaml"/>
     </ResourceDictionary.MergedDictionaries>
     <Style TargetType="ui:Meter">
         <Setter Property="Height" Value="5"/>
