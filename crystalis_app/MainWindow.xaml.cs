@@ -124,6 +124,9 @@ public partial class MainWindow : Window
 
     private void SizeControls()
     {
+        bool compact = ActualWidth < 1000;
+        SettingsTab.Padding = Theme.Padding = new Thickness(compact ? 5 : 11,7,compact ? 5 : 11,7);
+        SettingsTab.FontSize = Theme.FontSize = compact ? 12 : 14;
         SearchBox.Width = Math.Clamp(ActualWidth * .25, 190, 330);
         double width = Math.Max(200, AppScroll.ViewportWidth);
         // Fill the first viewport with whole rows instead of cutting through the last card.

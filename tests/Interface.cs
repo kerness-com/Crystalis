@@ -26,6 +26,13 @@ internal static partial class Program
         app.Resources = new ResourceDictionary { Source = new Uri("pack://application:,,,/Crystalis;component/UI/Styles.xaml") };
         var lake = new DrawingGroup();
         using (var dc = lake.Open()) Themes.Lake(dc, 21);
+        if (Environment.GetEnvironmentVariable("CRYSTALIS_PREVIEWS") != null)
+        {
+            var cave = new Image { Source = new Cave(42).Image, Width = 1200, Height = 820 };
+            cave.Measure(new Size(1200,820));
+            cave.Arrange(new Rect(0,0,1200,820));
+            CaptureElement(cave,"cavern");
+        }
         var gallery = (ImageDrawing)app.FindResource("Cave.Gallery");
         Themes.Apply("lake");
         Console.WriteLine($"Lake bounds {lake.Bounds}, edge contrast {Contrast(app,"Border","Panel"):F2}, stone width {((BitmapSource)gallery.ImageSource).PixelWidth}");
@@ -107,6 +114,11 @@ internal static partial class Program
         window.Width = 890;
         window.Height = 580;
         Wait(() => window.ActualWidth == 890);
+        window.UpdateLayout();
+        var center = window.Navigation.TranslatePoint(new Point(window.Navigation.ActualWidth/2,0),window.Frame);
+        Check(Math.Abs(center.X-window.Frame.ActualWidth/2) <= 1 &&
+            window.WindowTools.TranslatePoint(new Point(),window.Frame).X >= center.X + window.Navigation.ActualWidth/2,
+            "Centered navigation clears Russian window controls");
         var preview = Path.Combine(Path.GetTempPath(),Guid.NewGuid() + ".png");
         try
         {
@@ -136,7 +148,16 @@ internal static partial class Program
         Click(window.Processes);
         Wait(() => window.TabIndicator.X == 0);
         Preferences.Russian = false;
+        Preferences.Theme = "cave";
+        Themes.Apply("cave");
+        window.RefreshMotion();
         Click(window.SettingsTab);
+        window.SettingsPage.ScrollToTop();
+        WaitForAnimation();
+        Capture(window,"settings-en");
+        Preferences.Theme = "current";
+        Themes.Apply("current");
+        window.RefreshMotion();
         Click(window.Processes);
         Wait(() => window.Workspace.IsVisible && window.Rows.Items.Count > 0);
         var mini = new MiniMonitor { Left = -10000, ShowActivated = false };

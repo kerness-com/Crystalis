@@ -22,28 +22,28 @@
             </Rectangle>
         </Grid>
         <Border BorderBrush="{DynamicResource Border}" BorderThickness="0,0,0,1" Background="{DynamicResource Glass}">
-            <Grid Margin="22,0,9,0">
-                <StackPanel Orientation="Horizontal">
+            <Grid Margin="9,0">
+                <StackPanel Orientation="Horizontal" Margin="13,0,0,0">
                     <Image Width="36" Height="36" Source="/Crystalis;component/Assets/crystalis.png"/>
                     <StackPanel VerticalAlignment="Center" Margin="11,0">
                         <TextBlock Text="Crystalis" FontWeight="Bold" FontSize="18"/>
                         <TextBlock x:Name="Tagline" FontSize="10" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
-                <Border HorizontalAlignment="Center" Margin="0,0,160,0" BorderBrush="{DynamicResource Border}" BorderThickness="1" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border Name="Navigation" HorizontalAlignment="Center" BorderBrush="{DynamicResource Border}" BorderThickness="1" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Grid>
                         <Border Name="ActiveTab" Width="116" CornerRadius="9" Background="{DynamicResource Accent}" HorizontalAlignment="Left" IsHitTestVisible="False">
                             <Border.RenderTransform><TranslateTransform x:Name="TabIndicator"/></Border.RenderTransform>
                         </Border>
                         <StackPanel Orientation="Horizontal">
-                            <Button Name="Processes" Tag="0" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
-                            <Button Name="Apps" Tag="1" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
+                            <Button Name="Processes" Tag="0" Click="Navigate" Width="116" BorderThickness="0" Style="{StaticResource Plain}"/>
+                            <Button Name="Apps" Tag="1" Click="Navigate" Width="116" BorderThickness="0" Style="{StaticResource Plain}"/>
                         </StackPanel>
                     </Grid>
                 </Border>
-                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                <StackPanel Name="WindowTools" HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Name="SettingsTab" Tag="2" Click="Navigate" Style="{StaticResource Plain}" BorderBrush="{DynamicResource Border}" Margin="0,0,8,0"/>
-                    <Button Name="Theme" Style="{StaticResource Plain}" ContentTemplate="{StaticResource DropLabel}" Click="Choose"/>
+                    <Button Name="Theme" Background="{DynamicResource Base}" BorderBrush="{DynamicResource Border}" Style="{StaticResource Plain}" ContentTemplate="{StaticResource DropLabel}" Click="Choose"/>
                     <Border Background="{DynamicResource Border}" Width="1" Height="20" Margin="6,0"/>
                     <Button Style="{StaticResource Glyph}" Click="Minimize"><ui:VectorIcon Kind="Minimize" Width="16" Height="16"/></Button>
                     <Button Name="Max" Style="{StaticResource Glyph}" Click="Maximize"><ui:VectorIcon Kind="Maximize" Width="16" Height="16" x:Name="MaxIcon"/></Button>
