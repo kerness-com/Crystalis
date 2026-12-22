@@ -16,7 +16,9 @@ public partial class MainWindow
         if (page == 0 && failed) return;
         var processes = ChosenProcesses.OrderByDescending(p => p.Key.Started).ToArray();
         var apps = ChosenApps.ToArray();
-        string warning = T("Important! Save your work before continuing. Crystalis may force running apps to close. Unsaved changes will be lost. Uninstalling can delete data and settings for all users. You cannot undo this in Crystalis.",
+        string warning = page == 0
+            ? T("Unsaved work in these processes will be lost.", "Несохранённые изменения в этих процессах будут потеряны.")
+            : T("Important! Save your work before continuing. Crystalis may force running apps to close. Unsaved changes will be lost. Uninstalling can delete data and settings for all users. You cannot undo this in Crystalis.",
                 "Важно! Сохраните работу перед удалением. Crystalis может принудительно закрыть выбранные приложения. Несохранённые изменения будут потеряны. Удаление может затронуть данные и настройки всех пользователей. Отменить удаление в Crystalis нельзя.");
         IEnumerable<string> targets = page switch
         {
@@ -26,13 +28,13 @@ public partial class MainWindow
         if (!targets.Any()) return;
         Dismiss();
         busy = true;
-        operation = page == 0 ? T("Closing…", "Завершение…") : T("Review your selection", "Проверьте выбор");
+        operation = page == 0 && processes.Length == 1 ? T("Closing…", "Завершение…") : T("Review your selection", "Проверьте выбор");
         Render(true);
         bool approved = false;
         (Level Level, string Text)? result = null;
         try
         {
-            if (page != 0)
+            if (page != 0 || processes.Length > 1)
             {
                 var dialog = new Confirm($"{ActionName} ({chosen})?", warning, string.Join("\n\n", targets), ActionName) { Owner = this };
                 if (dialog.ShowDialog() != true) return;

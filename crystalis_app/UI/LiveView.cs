@@ -55,7 +55,7 @@ public partial class MainWindow
 
     private void UpdatePolling()
     {
-        polling.IsEnabled = IsLoaded && (tray != null || widget != null || IsVisible && page == 0 && WindowState != WindowState.Minimized) &&
+        polling.IsEnabled = IsLoaded && (tray != null || IsVisible && page == 0 && WindowState != WindowState.Minimized) &&
             !lifetime.IsCancellationRequested;
     }
     private sealed record SampleFrame((double? Cpu, int? Ram) Usage, GpuSnapshot? Engines,
@@ -89,7 +89,6 @@ public partial class MainWindow
             if (!pending.IsCompleted && tree.Groups.Length == 0) Render();
             var frame = await pending;
             if (busy || lifetime.IsCancellationRequested || resample) return;
-            widget?.Record(frame.Usage.Cpu, frame.Engines?.Overall, frame.Usage.Ram);
             if (tray != null)
                 tray.Text = $"Crystalis   CPU {Percent(frame.Usage.Cpu)}   GPU {Percent(frame.Engines?.Overall)}   RAM {Percent(frame.Usage.Ram)}";
             if (page != 0 || !IsVisible || WindowState == WindowState.Minimized || frame.Processes == null) return;

@@ -168,25 +168,12 @@ internal static partial class Program
         window.RefreshMotion();
         Click(window.Processes);
         Wait(() => window.Workspace.IsVisible && window.Rows.Items.Count > 0);
-        var mini = new MiniMonitor { Left = -10000, ShowActivated = false };
-        mini.Show();
-        for (int i = 0; i < 65; i++) mini.Record(i, null, 62);
-        Check(Descendants(mini).OfType<System.Windows.Shapes.Polyline>().First().Points.Count == 60, "Widget history");
-        Capture(mini,"widget");
-        Themes.Apply("cave");
-        mini.UpdateLayout();
-        Capture(mini,"widget-cave");
-        Themes.Apply("current");
-        Check(ReferenceEquals(mini.Tag,app.FindResource("WidgetScene")) && mini.Tag != app.FindResource("ThemeScene"),
-            "Dedicated widget artwork");
-        Click(Descendants(mini).OfType<Button>().Single());
-        Check(!mini.IsVisible, "Close widget from header");
         var menu = window.CreateTrayMenu();
         menu.Left = -10000;
         menu.ShowActivated = false;
         menu.Show();
         menu.UpdateLayout();
-        Check(Descendants(menu).OfType<Button>().Count() == Themes.Presets.Count() + 4, "Tray theme options");
+        Check(Descendants(menu).OfType<Button>().Count() == Themes.Presets.Count() + 3, "Tray theme options");
         Capture(menu,"tray");
         menu.Close();
         window.StartTray();

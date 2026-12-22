@@ -48,7 +48,6 @@ Install path unavailable|Ruta no disponible|Installationspfad unbekannt|Chemin i
 Installed applications|Aplicaciones instaladas|Installierte Apps|Applications installées|Apps instaladas|已安装应用
 MEMORY|MEMORIA|SPEICHER|MÉMOIRE|MEMÓRIA|内存
 Maximize or restore|Maximizar o restaurar|Maximieren oder wiederherstellen|Agrandir ou restaurer|Maximizar ou restaurar|最大化或还原
-Mini monitor|Mini monitor|Mini-Anzeige|Mini moniteur|Mini monitor|迷你监视器
 Minimize and close to tray|Minimizar y cerrar a la bandeja|Beim Schließen im Tray bleiben|Réduire et fermer dans la zone de notification|Minimizar e fechar na bandeja|最小化和关闭到托盘
 Moonlight|Luna|Mondlicht|Lune|Luar|月光
 NAME|NOMBRE|NAME|NOM|NOME|名称
@@ -58,7 +57,6 @@ No matches. Try another search.|Sin resultados. Prueba otra búsqueda.|Keine Tre
 Only this process will be stopped. Unsaved work may be lost. The executable will start without the original arguments. It may fail to reopen.|Solo se detendrá este proceso. Puedes perder cambios. Puede fallar al reiniciar sin los argumentos originales.|Nur dieser Prozess wird beendet. Ungespeicherte Arbeit kann verloren gehen. Neustart ohne ursprüngliche Argumente kann scheitern.|Seul ce processus sera arrêté. Travail non enregistré à risque. Le redémarrage sans les arguments d’origine peut échouer.|Só este processo será terminado. Pode perder alterações. O reinício sem argumentos originais pode falhar.|仅停止此进程。未保存的工作可能丢失。无原始参数重启可能失败。
 Open file location|Abrir ubicación|Dateipfad öffnen|Ouvrir l’emplacement|Abrir localização|打开文件位置
 Operation failed|Error|Fehler|Échec|Erro|操作失败
-PROCESS MANAGER|PROCESOS|PROZESSMANAGER|PROCESSUS|PROCESSOS|进程管理器
 Panel transparency|Transparencia|Transparenz|Transparence|Transparência|面板透明度
 Physical memory in use|RAM utilizada|Belegter RAM|RAM utilisée|RAM utilizada|已用物理内存
 Processes|Procesos|Prozesse|Processus|Processos|进程
@@ -80,6 +78,7 @@ Search by name or PID|Nombre o PID|Name oder PID|Nom ou PID|Nome ou PID|按名�
 Select all|Elegir todo|Alle auswählen|Tout sélectionner|Selecionar tudo|全选
 Selected memory|Memoria|Speicher|Mémoire|Memória|所选内存
 Selected size|Tamaño|Größe|Taille|Tamanho|所选大小
+Unsaved work in these processes will be lost.|Se perderán los cambios sin guardar.|Ungespeicherte Änderungen gehen verloren.|Les modifications non enregistrées seront perdues.|Alterações não salvas serão perdidas.|未保存的更改将丢失。
 Settings|Ajustes|Einstellungen|Paramètres|Definições|设置
 Show or hide child processes|Mostrar u ocultar subprocesos|Unterprozesse umschalten|Afficher les processus enfants|Mostrar processos filhos|显示或隐藏子进程
 Some entries could not be read.|Error de lectura.|Lesefehler.|Erreur de lecture.|Erro de leitura.|部分条目无法读取。

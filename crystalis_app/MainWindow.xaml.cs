@@ -91,7 +91,6 @@ public partial class MainWindow : Window
         Closed += async (_, _) =>
         {
             SaveAppearance(this,EventArgs.Empty);
-            widget?.Close();
             DisposeTray();
             daylight.Stop();
             motion.Dispose();
@@ -188,7 +187,6 @@ public partial class MainWindow : Window
     {
         Processes.Content = T("Processes", "Процессы");
         Apps.Content = T("Apps", "Приложения");
-        Tagline.Text = T("PROCESS MANAGER", "ДИСПЕТЧЕР ПРОЦЕССОВ");
         Theme.Content = ThemeName(Preferences.Theme);
         SettingsTab.Content = T("Settings", "Настройки");
         Workspace.Visibility = Footer.Visibility = Show(page != 2);

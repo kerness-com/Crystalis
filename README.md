@@ -27,15 +27,7 @@
 | [Smaller ZIP](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis-Fast-win-x64.zip) | Install the .NET 8 Desktop Runtime x64, extract the entire archive and open Crystalis.exe. |
 | [SHA-256 checksums](https://github.com/kerness-com/Crystalis/releases/latest/download/SHA256SUMS.txt) | Compare the matching entry with the result of `Get-FileHash .\Crystalis.exe` in PowerShell. |
 
-## Monitor from the desktop
-
-<img align="right" width="280" src="docs/images/widget.png" alt="Floating monitor showing 60 samples with example readings">
-
-Open **Settings → Mini monitor** to pin a small graph above your work. Drag the illustrated header to move it. Each line holds up to 60 readings. A dash means Windows has no reading available yet.
-
 With tray mode on, closing the main window keeps Crystalis running. Left-click the tray icon to restore it. Right-click to switch themes or choose **Exit**.
-
-<br clear="right">
 
 ## Find out what's slowing down your PC
 
@@ -44,7 +36,7 @@ Open **Processes** and sort by CPU, GPU, or memory. Expand a row to see which ch
 - The top bar shows system-wide usage. The list focuses on accessible processes in your Windows session and filters out protected system processes.
 - Memory is the working set. Adding up a group can count shared pages more than once. GPU usage reflects the busiest engine. A dash means a reading is unavailable or still warming up.
 - Right-click an executable to protect or unprotect it. Crystalis skips protected paths when closing processes, blocks restart and checks for protected targets before uninstall. This does not control Windows or third-party uninstallers.
-- Selecting a parent includes its children, even when collapsed. **Select all** includes eligible items hidden by search. **Close selected** ends processes immediately, so save your work first.
+- Selecting a parent includes its children, even when collapsed. **Select all** includes eligible items hidden by search. Closing one process is immediate. Closing multiple processes requires confirmation, including children selected with a parent.
 
 ## Uninstall apps and check for leftovers
 

@@ -1,0 +1,10 @@
+<Project DefaultTargets="CleanBuilds">
+  <Target Name="CleanBuilds">
+    <ItemGroup>
+      <Candidate Include="../dist/Crystalis-*.exe;../dist/Fast/Crystalis-*.exe" />
+      <OldBuild Include="%(Candidate.Identity)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(Candidate.Filename)', '^Crystalis-\d+\.\d+\.\d+$'))" />
+      <OldBuild Include="../dist/publish/Crystalis.exe;../dist/Crystalis.pdb;../dist/Fast/Crystalis.pdb" />
+    </ItemGroup>
+    <Delete Files="@(OldBuild)" />
+  </Target>
+</Project>

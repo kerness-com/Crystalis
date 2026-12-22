@@ -11,7 +11,6 @@ internal sealed class Cave
 {
     private readonly Random rng;
     private readonly DrawingGroup still = new();
-    private readonly List<(Drawing Rock, Drawing Glow, Point Root, double Size)> formations = [];
     private readonly List<Vein> veins = [];
     private readonly Drawing mist;
     private readonly record struct Vein(Drawing Light, double Period, double Phase, double Minimum);
@@ -132,31 +131,8 @@ internal sealed class Cave
                 Cluster(layer, root, size, angle, C(hue));
             });
             d.DrawDrawing(rock);
-            formations.Add((rock,veins[^1].Light,root,size));
         }
         d.Pop();
-    }
-
-    internal void DrawBanner(DrawingContext d)
-    {
-        void Place(int index, double x, double y, double height)
-        {
-            var (rock,glow,root,size) = formations[index];
-            double scale = height / size;
-            d.PushTransform(new TranslateTransform(x,y));
-            d.PushTransform(new ScaleTransform(scale,scale));
-            d.PushTransform(new TranslateTransform(-root.X,-root.Y));
-            d.DrawDrawing(rock);
-            d.PushOpacity(.78);
-            d.DrawDrawing(glow);
-            d.Pop();
-            d.Pop();
-            d.Pop();
-            d.Pop();
-        }
-        Place(4,145,62,40);
-        Place(7,247,66,42);
-        Place(3,196,69,60);
     }
 
     private void Cluster(DrawingContext d, Point origin, double size, double angle, Color hue)

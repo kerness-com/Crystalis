@@ -27,7 +27,6 @@
                     <Image Width="36" Height="36" Source="/Crystalis;component/Assets/crystalis.png"/>
                     <StackPanel VerticalAlignment="Center" Margin="11,0">
                         <TextBlock Text="Crystalis" FontWeight="Bold" FontSize="18"/>
-                        <TextBlock x:Name="Tagline" FontSize="10" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
                 <Border Name="Navigation" HorizontalAlignment="Center" BorderBrush="{DynamicResource Border}" BorderThickness="1" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
@@ -224,7 +223,6 @@
                             <TextBlock Name="GeneralTitle" Style="{StaticResource SectionTitle}"/>
                             <Button Name="Languages" HorizontalContentAlignment="Left" Click="ChooseLanguage" Margin="0,0,0,10"/>
                             <CheckBox Name="TraySwitch" Style="{StaticResource MotionSwitch}" Click="TrayChanged"/>
-                            <CheckBox Name="WidgetSwitch" Style="{StaticResource MotionSwitch}" Click="SwitchWidget" Margin="0,6,0,0"/>
                             <Border Height="1" Background="{DynamicResource Border}" Margin="0,12"/>
                             <DockPanel>
                                 <TextBlock DockPanel.Dock="Right" Text="F11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
