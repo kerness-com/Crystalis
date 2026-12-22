@@ -4,7 +4,7 @@
         TextOptions.TextFormattingMode="Display" UseLayoutRounding="True" PreviewKeyDown="Keys">
     <WindowChrome.WindowChrome><WindowChrome CaptionHeight="62" GlassFrameThickness="0" ResizeBorderThickness="6" UseAeroCaptionButtons="False"/></WindowChrome.WindowChrome>
     <Grid x:Name="Frame" Margin="1" Background="{DynamicResource Base}">
-        <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="90"/></Grid.RowDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="64"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Grid Grid.RowSpan="4" ClipToBounds="True" IsHitTestVisible="False">
             <Image x:Name="Scene" Source="{DynamicResource ThemeScene}" Stretch="UniformToFill"
                    IsHitTestVisible="False" Focusable="False"/>
@@ -31,14 +31,24 @@
                     </StackPanel>
                 </StackPanel>
                 <Border HorizontalAlignment="Center" Margin="0,0,65,0" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
-                    <StackPanel Orientation="Horizontal">
-                        <Button Name="Processes" Tag="0" Click="Navigate" MinWidth="108" Style="{StaticResource Plain}"/>
-                        <Button Name="Apps" Tag="1" Click="Navigate" MinWidth="108" Style="{StaticResource Plain}"/>
-                    </StackPanel>
+                    <Grid>
+                        <Border Width="116" CornerRadius="9" Background="{DynamicResource Accent}" HorizontalAlignment="Left" IsHitTestVisible="False">
+                            <Border.RenderTransform><TranslateTransform x:Name="TabIndicator"/></Border.RenderTransform>
+                        </Border>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Name="Processes" Tag="0" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
+                            <Button Name="Apps" Tag="1" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
+                            <Button Name="SettingsTab" Tag="2" Click="Navigate" Width="116" Padding="5,7" Style="{StaticResource Plain}">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:VectorIcon Kind="Adjust" Width="16" Height="16" Margin="0,0,6,0"/>
+                                    <TextBlock Name="SettingsCaption"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
                 </Border>
                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Button Name="Theme" Style="{StaticResource Plain}" ContentTemplate="{StaticResource DropLabel}" Click="Choose"/>
-                    <Button Name="Lang" Style="{StaticResource Glyph}" FontFamily="Segoe MDL2 Assets" Content="&#xE713;" Click="OpenSettings"/>
                     <Border Background="{DynamicResource Border}" Width="1" Height="20" Margin="6,0"/>
                     <Button Style="{StaticResource Glyph}" Click="Minimize"><ui:VectorIcon Kind="Minimize" Width="16" Height="16"/></Button>
                     <Button Name="Max" Style="{StaticResource Glyph}" Click="Maximize"><ui:VectorIcon Kind="Maximize" Width="16" Height="16" x:Name="MaxIcon"/></Button>
@@ -46,7 +56,7 @@
                 </StackPanel>
             </Grid>
         </Border>
-        <Grid Grid.Row="1" Margin="24,0">
+        <Grid Name="Workspace" Grid.Row="1" Margin="24,0">
             <Grid.RowDefinitions><RowDefinition Height="106"/><RowDefinition/></Grid.RowDefinitions>
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
@@ -194,7 +204,116 @@
                 <TextBlock x:Name="Empty" HorizontalAlignment="Center" Background="{DynamicResource Panel}" Padding="14,8" Style="{StaticResource Note}" FontSize="16"/>
             </Grid>
         </Grid>
-        <DockPanel Grid.Row="3" Margin="26,0">
+        <ScrollViewer x:Name="SettingsPage" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer.Resources>
+                <Style x:Key="SettingsCard" TargetType="Border">
+                    <Setter Property="Background" Value="{DynamicResource Panel}"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource Border}"/>
+                    <Setter Property="BorderThickness" Value="1"/>
+                    <Setter Property="CornerRadius" Value="16"/>
+                    <Setter Property="Padding" Value="21,18"/>
+                    <Setter Property="Margin" Value="0,0,0,16"/>
+                </Style>
+                <Style x:Key="SectionTitle" TargetType="TextBlock">
+                    <Setter Property="FontSize" Value="18"/>
+                    <Setter Property="FontWeight" Value="SemiBold"/>
+                    <Setter Property="Margin" Value="0,0,0,14"/>
+                </Style>
+            </ScrollViewer.Resources>
+            <Grid Margin="26,22,26,12" MaxWidth="1120">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
+                <TextBlock x:Name="SettingsTitle" Grid.ColumnSpan="3" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                <StackPanel Grid.Row="1">
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <TextBlock Name="GeneralTitle" Style="{StaticResource SectionTitle}"/>
+                            <Button Name="Languages" HorizontalContentAlignment="Left" Click="ChooseLanguage" Margin="0,0,0,10"/>
+                            <CheckBox Name="TraySwitch" Style="{StaticResource MotionSwitch}" Click="TrayChanged"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <TextBlock Name="LookTitle" Style="{StaticResource SectionTitle}"/>
+                            <CheckBox Name="MotionSwitch" Style="{StaticResource MotionSwitch}" Click="SetMotion"
+                                      IsChecked="{Binding IsChecked, ElementName=AnimateScene, Mode=TwoWay}"/>
+                            <DockPanel Margin="0,16,0,2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Text, ElementName=LightValue}" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Text="{Binding Text, ElementName=LightLabel}"/>
+                            </DockPanel>
+                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="100" Value="{Binding Value, ElementName=Light, Mode=TwoWay}"/>
+                            <DockPanel Margin="0,14,0,2">
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding Text, ElementName=GlassValue}" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Text="{Binding Text, ElementName=GlassLabel}"/>
+                            </DockPanel>
+                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="55" Value="{Binding Value, ElementName=Transparency, Mode=TwoWay}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <TextBlock Name="ProtectionTitle" Style="{StaticResource SectionTitle}"/>
+                            <TextBlock Name="ProtectionHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                            <StackPanel Name="ProtectedItems"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button Name="RemovePhoto" Click="ClearPhoto" DockPanel.Dock="Right" Style="{StaticResource Glyph}" VerticalAlignment="Top">
+                                    <ui:VectorIcon Kind="Close" Width="16" Height="16"/>
+                                </Button>
+                                <TextBlock Name="PhotoTitle" Style="{StaticResource SectionTitle}"/>
+                            </DockPanel>
+                            <Button Name="PhotoButton" Padding="0" Click="ChoosePhoto" HorizontalContentAlignment="Stretch">
+                                <Grid Height="156">
+                                    <Border Name="PhotoPreview" CornerRadius="10"/>
+                                    <Rectangle Name="PhotoOutline" RadiusX="10" RadiusY="10" Margin="1" Stroke="{DynamicResource Accent}" StrokeDashArray="6 4" Opacity=".65"/>
+                                    <StackPanel Name="PhotoPrompt" VerticalAlignment="Center" Margin="14,0">
+                                        <Border CornerRadius="24" Width="48" Height="48" Background="{DynamicResource Hover}">
+                                            <Path Data="M12 2 V22 M2 12 H22" StrokeThickness="2.2" Stroke="{DynamicResource Accent}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="24" Height="24"/>
+                                        </Border>
+                                        <TextBlock Name="PhotoHint" TextWrapping="Wrap" TextAlignment="Center" Margin="0,11,0,0"/>
+                                        <TextBlock Text="PNG   ·   JPG   ·   BMP" FontSize="12" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    <TextBlock Name="ReplacePhoto" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10" Background="#C008101B" Foreground="White" Padding="12,5"/>
+                                </Grid>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource SettingsCard}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button Name="MatchPhoto" Style="{StaticResource Plain}" DockPanel.Dock="Right" VerticalAlignment="Top" Click="MatchPalette"/>
+                                <TextBlock Name="PaletteTitle" Style="{StaticResource SectionTitle}"/>
+                            </DockPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <ui:ColorField x:Name="Spectrum" Width="240" Height="200" Cursor="Cross"/>
+                                <StackPanel Grid.Column="1" Margin="14,4,0,0" VerticalAlignment="Center">
+                                    <Button Name="BaseButton" Click="SelectSwatch" HorizontalContentAlignment="Stretch" Padding="10" Margin="0,0,0,8">
+                                        <DockPanel>
+                                            <Border Name="BaseChip" Width="29" Height="29" CornerRadius="7" Margin="0,0,10,0"/>
+                                            <StackPanel><TextBlock Name="BaseTitle"/><TextBlock Name="BaseHex" FontFamily="Consolas" Foreground="{DynamicResource Muted}"/></StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                    <Button Name="AccentButton" Click="SelectSwatch" HorizontalContentAlignment="Stretch" Padding="10" Margin="0,0,0,10">
+                                        <DockPanel>
+                                            <Border Name="AccentChip" Width="29" Height="29" CornerRadius="7" Margin="0,0,10,0"/>
+                                            <StackPanel><TextBlock Name="AccentTitle"/><TextBlock Name="AccentHex" FontFamily="Consolas" Foreground="{DynamicResource Muted}"/></StackPanel>
+                                        </DockPanel>
+                                    </Button>
+                                    <UniformGrid Columns="3" Name="Channels"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Name="ApplyCustom" Background="{DynamicResource Accent}" Foreground="{DynamicResource Ink}" Margin="0,16,0,0" Click="ApplyPalette"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+        <DockPanel Name="Footer" Grid.Row="3" Height="90" Margin="26,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Name="All" Style="{StaticResource Plain}" Click="ToggleAll"/>
                 <Button Name="ActionButton" Style="{StaticResource Action}" Margin="14,0,0,0" Padding="20,13" MinWidth="158" Click="Act"/>
@@ -261,13 +380,3 @@
         </Popup>
     </Grid>
 </Window>
-
-
-
-
-
-
-
-
-
-

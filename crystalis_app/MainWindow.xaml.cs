@@ -79,6 +79,7 @@ public partial class MainWindow : Window
         };
         Closed += async (_, _) =>
         {
+            SaveAppearance(this,EventArgs.Empty);
             DisposeTray();
             daylight.Stop();
             motion.Dispose();
@@ -99,6 +100,7 @@ public partial class MainWindow : Window
         };
         daylight.Start();
         InitializeAppearance();
+        InitializeSettings();
         Labels();
     }
 
@@ -136,6 +138,7 @@ public partial class MainWindow : Window
     private async void Keys(object sender, KeyEventArgs e)
     {
         if (busy) return;
+        if (page == 2 && e.Key != Key.Escape) return;
         if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
         {
             Search.Focus();
@@ -145,7 +148,7 @@ public partial class MainWindow : Window
         else if (e.Key == Key.Escape)
         {
             if (Picker.IsOpen) Picker.IsOpen = false;
-            else if (Search.Text != "") Search.Clear();
+            else if (page != 2 && Search.Text != "") Search.Clear();
             else { Keyboard.ClearFocus(); Dismiss(); }
         }
         else return;
@@ -159,14 +162,16 @@ public partial class MainWindow : Window
         Apps.Content = T("Apps", "Приложения");
         Tagline.Text = T("PROCESS MANAGER", "ДИСПЕТЧЕР ПРОЦЕССОВ");
         Theme.Content = ThemeName(Preferences.Theme);
-        Lang.ToolTip = T("Settings", "Настройки");
+        SettingsCaption.Text = T("Settings", "Настройки");
+        Workspace.Visibility = Footer.Visibility = Show(page != 2);
+        SettingsPage.Visibility = Show(page == 2);
+        if (page == 2) SettingsLabels();
         Heading.Text = page switch { 1 => T("Applications", "Приложения"), _ => (string)Processes.Content };
-        foreach (var b in new[] { Processes, Apps })
+        foreach (var b in new[] { Processes, Apps, SettingsTab })
         {
             bool active = b.Tag.ToString() == page.ToString();
             b.SetResourceReference(ForegroundProperty, active ? "Ink" : "Muted");
-            if (active) b.SetResourceReference(BackgroundProperty, "Accent");
-            else b.ClearValue(BackgroundProperty);
+
         }
         Refresh.ToolTip = T("Refresh (F5)", "Обновить (F5)");
         Hint.Text = page == 0 ? T("Search by name or PID", "Поиск по имени или PID") : T("Search", "Поиск");
@@ -194,7 +199,7 @@ public partial class MainWindow : Window
     {
         UpdateAppearanceLabels();
         Options.Children.Clear();
-        foreach (var key in Themes.All.Keys)
+        foreach (var key in Themes.Presets)
         {
 
             var option = new Button
@@ -233,14 +238,14 @@ public partial class MainWindow : Window
 
     private void Persist(string key, string value)
     {
-        try { Save(key, value); }
+        try { Save(key, value, PreferenceKey); }
         catch (Exception ex) { Notify(Level.Warning, T("Could not save this preference. ", "Не удалось сохранить настройку. ") + ex.Message); }
     }
 
     private void Filter(object sender, TextChangedEventArgs e)
     {
         Hint.Visibility = Show(Search.Text.Length == 0);
-        if (switching) return;
+        if (switching || page == 2) return;
         queries[page] = Search.Text;
         searchDelay.Stop();
         searchDelay.Start();
@@ -256,23 +261,32 @@ public partial class MainWindow : Window
         Dismiss();
         searchDelay.Stop();
         switching = true;
+        int previous = page;
+        if (previous == 2) SaveAppearance(this,EventArgs.Empty);
         page = next;
         UpdatePolling();
-        Search.Text = queries[page];
+        if (page != 2) Search.Text = queries[page];
         switching = false;
 
         Labels();
         if (page == 0 || catalog != null) Render();
+        double from = TabIndicator.X;
+        TabIndicator.BeginAnimation(TranslateTransform.XProperty,null);
+        TabIndicator.X = Processes.Width * page;
         if (Motion && SystemParameters.ClientAreaAnimation)
         {
+            TabIndicator.BeginAnimation(TranslateTransform.XProperty,
+                new DoubleAnimation(from,TabIndicator.X,TimeSpan.FromMilliseconds(310))
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }, FillBehavior = FillBehavior.Stop });
+            FrameworkElement target = page == 2 ? SettingsPage : Workspace;
             var slide = new TranslateTransform();
-            Body.RenderTransform = slide;
+            target.RenderTransform = slide;
             var duration = TimeSpan.FromMilliseconds(220);
-            slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(page == 1 ? 26 : -26, 0, duration)
+            slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(page > previous ? 26 : -26, 0, duration)
                 { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
-            Body.BeginAnimation(OpacityProperty, new DoubleAnimation(.22, 1, duration) { FillBehavior = FillBehavior.Stop });
+            target.BeginAnimation(OpacityProperty, new DoubleAnimation(.22, 1, duration) { FillBehavior = FillBehavior.Stop });
         }
-        if (page == 0 || catalog == null) await RefreshPage();
+        if (page == 0 || page == 1 && catalog == null) await RefreshPage();
     }
 
     private async void Reload(object sender, RoutedEventArgs e)
@@ -283,7 +297,7 @@ public partial class MainWindow : Window
 
     private async Task RefreshPage()
     {
-        if (loading != null || busy) return;
+        if (page == 2 || loading != null || busy) return;
         if (page == 0) { await Sample(); return; }
         using var request = CancellationTokenSource.CreateLinkedTokenSource(lifetime.Token);
         loading = request;
@@ -344,14 +358,3 @@ public partial class MainWindow : Window
         if (level is Level.Info or Level.Success) hide.Start();
     }
 }
-
-
-
-
-
-
-
-
-
-
-

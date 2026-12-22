@@ -12,7 +12,7 @@ public partial class MainWindow
 {
     private async void Act(object sender, RoutedEventArgs e)
     {
-        if (busy || loading != null || !ActionButton.IsEnabled) return;
+        if (page == 2 || busy || loading != null || !ActionButton.IsEnabled) return;
         if (page == 0 && failed) return;
         var processes = ChosenProcesses.OrderByDescending(p => p.Key.Started).ToArray();
         var apps = ChosenApps.ToArray();

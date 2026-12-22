@@ -8,6 +8,7 @@ namespace Crystalis;
 
 public partial class MainWindow
 {
+    internal string PreferenceKey { get; init; } = Preferences.SettingsKey;
     private bool appearanceReady, appearanceDirty;
 
     private void InitializeAppearance()
@@ -54,7 +55,7 @@ public partial class MainWindow
         if (!appearanceDirty) return;
         try
         {
-            Preferences.SaveAppearance();
+            Preferences.SaveAppearance(PreferenceKey);
             appearanceDirty = false;
         }
         catch (Exception ex) { Notify(Level.Warning, ex.Message); }
@@ -79,5 +80,3 @@ public partial class MainWindow
             caveMotion?.Image ?? (animate && Preferences.Theme is not ("lake" or "custom") ? motion.Animate(source) : source));
     }
 }
-
-

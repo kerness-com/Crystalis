@@ -73,10 +73,10 @@ public partial class MainWindow
             list.Children.Add(button);
         }
         Add("Crystalis",RestoreWindow,true,true);
-        Add(T("Settings","Настройки"), () => { RestoreWindow(); OpenSettings(this,new RoutedEventArgs()); }, !busy && IsEnabled);
+        Add(T("Settings","Настройки"), () => { RestoreWindow(); _ = Go(2); }, !busy && IsEnabled);
         Add((widget == null ? "" : "✓  ") + T("Mini monitor","Мини-виджет"), ToggleWidget);
         list.Children.Add(new Separator());
-        foreach (var key in Themes.All.Keys)
+        foreach (var key in Themes.Presets)
             Add((key == Preferences.Theme ? "✓  " : "     ") + ThemeName(key), () => ChangeTheme(key), !busy && IsEnabled, key == Preferences.Theme);
         list.Children.Add(new Separator());
         Add(T("Exit","Выход"),Close,IsEnabled);

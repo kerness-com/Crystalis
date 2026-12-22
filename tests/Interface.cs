@@ -14,6 +14,13 @@ internal static partial class Program
 {
     private static void Interface()
     {
+        var testKey = @"Software\Crystalis.Tests-" + Guid.NewGuid().ToString("N");
+        try { RunInterface(testKey); }
+        finally { Microsoft.Win32.Registry.CurrentUser.DeleteSubKey(testKey, false); }
+    }
+
+    private static void RunInterface(string testKey)
+    {
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext());
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         app.Resources = new ResourceDictionary { Source = new Uri("pack://application:,,,/Crystalis;component/UI/Styles.xaml") };
@@ -28,7 +35,7 @@ internal static partial class Program
             BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
         Check(ico.Frames.Any(f => f.PixelWidth == 16) && ico.Frames.Any(f => f.PixelWidth == 256) &&
             ico.Frames.All(f => f.PixelHeight == f.PixelWidth), "Multi-size application icon");
-        var window = new MainWindow { WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000,
+        var window = new MainWindow { PreferenceKey = testKey, WindowStartupLocation = WindowStartupLocation.Manual, Left = -10000,
             Top = 0, ShowActivated = false, ShowInTaskbar = false };
         window.Show();
         Wait(() => window.Rows.Items.Count > 0 && window.Cpu.Text.Contains('%'));
@@ -45,17 +52,76 @@ internal static partial class Program
             Themes.LoadPhoto(photo,true);
             Themes.Apply("custom");
             Check(Themes.Photograph?.IsFrozen == true && Preferences.Tone != "#244568", "Photo palette");
+            var saved = photo + ".copy";
+            try
+            {
+                MainWindow.SavePhoto(Themes.Photograph!,saved);
+                Themes.LoadPhoto("",false);
+                File.Delete(photo);
+                Preferences.Photo = saved;
+                Themes.Apply("pine");
+                Themes.Apply("custom");
+                Check(Themes.Photograph != null, "Photo survives a preset and missing source");
+            }
+            finally { File.Delete(saved); }
             Themes.LoadPhoto("",false);
             Themes.Apply("current");
         }
         finally { File.Delete(photo); }
-        var settings = window.CreateSettings();
-        settings.ShowActivated = false;
-        settings.Show();
-        settings.UpdateLayout();
-        Check(Descendants(settings).OfType<Slider>().Count() == 2, "Settings sliders");
-        Capture(settings, "settings");
-        settings.Close();
+        Preferences.Russian = true;
+        Click(window.SettingsTab);
+        window.UpdateLayout();
+        Check(window.SettingsPage.IsVisible && !window.Workspace.IsVisible && !window.Footer.IsVisible &&
+            window.PhotoPrompt.IsVisible && window.PhotoPreview.Background == null, "Settings tab and empty photo prompt");
+        Check(Descendants(window.SettingsPage).OfType<Slider>().Count() == 2 &&
+            window.MotionSwitch.IsChecked == Preferences.Motion, "Settings appearance controls");
+        Check(ColorField.Hsv(0,1,1) == Colors.Red && ColorField.Hsv(.5,1,1) == Colors.Cyan &&
+            ColorField.Hsv(.5,0,1) == Colors.White && ColorField.Hsv(.5,1,0) == Colors.Black,"Color field corners");
+        Click(window.AccentButton);
+        var red = Descendants(window.Channels).OfType<TextBox>().First();
+        red.Text = "255";
+        Check(window.AccentHex.Text.StartsWith("#FF"), "Edit RGB channel");
+        Wait(() => window.TabIndicator.X == window.Processes.Width * 2);
+        Capture(window,"settings");
+        var originalWidth = window.Width;
+        var originalHeight = window.Height;
+        window.Width = 890;
+        window.Height = 580;
+        Wait(() => window.ActualWidth == 890);
+        var preview = Path.Combine(Path.GetTempPath(),Guid.NewGuid() + ".png");
+        try
+        {
+            MainWindow.SavePhoto(ico.Frames.Last(),preview);
+            Themes.LoadPhoto(preview,true);
+            Click(window.Processes);
+            Click(window.SettingsTab);
+            Wait(() => window.SettingsPage.Opacity == 1 && window.ReplacePhoto.IsVisible);
+            window.SettingsPage.ScrollToEnd();
+            window.UpdateLayout();
+            Check(!window.PhotoPrompt.IsVisible && window.PhotoPreview.Background is ImageBrush &&
+                window.MatchPhoto.IsVisible && window.Channels.ActualWidth >= 135,
+                "Compact photo preview and RGB fields");
+            var slider = Descendants(window.SettingsPage).OfType<Slider>().First();
+            slider.Value = 74;
+            Check(window.Light.Value == 74 && Preferences.Brightness == 74, "Settings and quick controls stay in sync");
+            slider.Value = 100;
+            Capture(window,"settings-compact");
+        }
+        finally
+        {
+            Themes.LoadPhoto("",false);
+            File.Delete(preview);
+        }
+        window.Width = originalWidth;
+        window.Height = originalHeight;
+        Click(window.Processes);
+        if (SystemParameters.ClientAreaAnimation)
+            Check(window.TabIndicator.HasAnimatedProperties,"Animated navigation indicator");
+        Wait(() => window.TabIndicator.X == 0);
+        Preferences.Russian = false;
+        Click(window.SettingsTab);
+        Click(window.Processes);
+        Wait(() => window.Workspace.IsVisible && window.Rows.Items.Count > 0);
         var mini = new MiniMonitor { Left = -10000, ShowActivated = false };
         mini.Show();
         for (int i = 0; i < 65; i++) mini.Record(i, null, 62);
@@ -70,7 +136,7 @@ internal static partial class Program
         menu.ShowActivated = false;
         menu.Show();
         menu.UpdateLayout();
-        Check(Descendants(menu).OfType<Button>().Count() == Themes.All.Count + 4, "Tray theme options");
+        Check(Descendants(menu).OfType<Button>().Count() == Themes.Presets.Count() + 4, "Tray theme options");
         Capture(menu,"tray");
         menu.Close();
         window.StartTray();
@@ -178,8 +244,8 @@ internal static partial class Program
         Themes.Apply("current");
         window.RefreshMotion();
         Click(window.Theme);
-        Check(window.Options.Children.Count == Themes.All.Count &&
-            Descendants(window.Options).OfType<System.Windows.Shapes.Ellipse>().Count() == Themes.All.Count,
+        Check(window.Options.Children.Count == Themes.Presets.Count() &&
+            Descendants(window.Options).OfType<System.Windows.Shapes.Ellipse>().Count() == Themes.Presets.Count(),
             "Each theme has a palette sample");
         Wait(() => window.AppearancePane.ActualWidth > 0);
         WaitForAnimation();

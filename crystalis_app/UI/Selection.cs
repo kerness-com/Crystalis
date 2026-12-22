@@ -61,6 +61,7 @@ public partial class MainWindow
 
     private void Render(bool selectionOnly = false)
     {
+        if (page == 2) return;
         int total, visible;
         if (page == 0)
         {
@@ -107,7 +108,7 @@ public partial class MainWindow
         RefreshIcon.Kind = reading ? Symbol.Close : Symbol.Refresh;
         Refresh.ToolTip = reading ? T("Cancel scan", "Остановить поиск") : T("Refresh (F5)", "Обновить (F5)");
         Processes.IsEnabled = Apps.IsEnabled = Refresh.IsEnabled =
-            Theme.IsEnabled = Lang.IsEnabled = Search.IsEnabled = !busy;
+            Theme.IsEnabled = SettingsTab.IsEnabled = Search.IsEnabled = !busy;
     }
 
     private void Toggle(object sender, RoutedEventArgs e)
@@ -146,6 +147,3 @@ public partial class MainWindow
         Render(true);
     }
 }
-
-
-

@@ -21,51 +21,70 @@ internal static partial class Themes
 
     internal static string Hex(Color c) => $"#{c.R:X2}{c.G:X2}{c.B:X2}";
 
+    internal static BitmapSource DecodePhoto(string path)
+    {
+        using var stream = File.OpenRead(path);
+        var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
+        if ((long)frame.PixelWidth * frame.PixelHeight > 80000000) throw new FileFormatException();
+        stream.Position = 0;
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.StreamSource = stream;
+        if (frame.PixelWidth > frame.PixelHeight) image.DecodePixelWidth = Math.Min(2560, frame.PixelWidth);
+        else image.DecodePixelHeight = Math.Min(2560, frame.PixelHeight);
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
+
+    internal static (Color Tone, Color Highlight) SamplePalette(BitmapSource image)
+    {
+        var small = new TransformedBitmap(image, new ScaleTransform(40d/image.PixelWidth, 40d/image.PixelHeight));
+        var pixels = new FormatConvertedBitmap(small, PixelFormats.Bgr32, null, 0);
+        var data = new int[pixels.PixelWidth * pixels.PixelHeight];
+        pixels.CopyPixels(data, pixels.PixelWidth * 4, 0);
+        var colors = data.Select(v => Color.FromRgb((byte)(v >> 16), (byte)(v >> 8), (byte)v)).ToArray();
+        var tone = Color.FromRgb((byte)colors.Average(c => c.R),
+            (byte)colors.Average(c => c.G), (byte)colors.Average(c => c.B));
+        // Pick a frequent saturated cluster so isolated bright pixels don't dominate.
+        var highlight = colors.GroupBy(c => (c.R/32, c.G/32, c.B/32))
+            .MaxBy(g => g.Count() * (1 + g.First().ScR + g.First().ScG + g.First().ScB) *
+                (1 + Math.Abs(g.Key.Item1-g.Key.Item2) + Math.Abs(g.Key.Item2-g.Key.Item3)))!.First();
+        return (tone,highlight);
+    }
+
     internal static void LoadPhoto(string path, bool sample)
     {
-        BitmapSource? photo = null;
-        if (path.Length > 0)
+        var image = path.Length == 0 ? null : DecodePhoto(path);
+        if (sample && image != null)
         {
-            using var stream = File.OpenRead(path);
-            var frame = BitmapFrame.Create(stream, BitmapCreateOptions.DelayCreation, BitmapCacheOption.None);
-            if ((long)frame.PixelWidth * frame.PixelHeight > 80000000) throw new FileFormatException();
-            stream.Position = 0;
-            var image = new BitmapImage();
-            image.BeginInit();
-            image.CacheOption = BitmapCacheOption.OnLoad;
-            image.StreamSource = stream;
-            if (frame.PixelWidth > frame.PixelHeight) image.DecodePixelWidth = Math.Min(2560, frame.PixelWidth);
-            else image.DecodePixelHeight = Math.Min(2560, frame.PixelHeight);
-            image.EndInit();
-            image.Freeze();
-            photo = image;
-            if (sample)
-            {
-                var small = new TransformedBitmap(image, new ScaleTransform(40d/image.PixelWidth, 40d/image.PixelHeight));
-                var pixels = new FormatConvertedBitmap(small, PixelFormats.Bgr32, null, 0);
-                var data = new int[pixels.PixelWidth * pixels.PixelHeight];
-                pixels.CopyPixels(data, pixels.PixelWidth * 4, 0);
-                var colors = data.Select(v => Color.FromRgb((byte)(v >> 16), (byte)(v >> 8), (byte)v)).ToArray();
-                Preferences.Tone = Hex(Color.FromRgb((byte)colors.Average(c => c.R),
-                    (byte)colors.Average(c => c.G), (byte)colors.Average(c => c.B)));
-                // Pick a frequent saturated cluster so isolated bright pixels don't dominate.
-                Preferences.Highlight = Hex(colors.GroupBy(c => (c.R/32, c.G/32, c.B/32))
-                    .MaxBy(g => g.Count() * (1 + g.First().ScR + g.First().ScG + g.First().ScB) *
-                        (1 + Math.Abs(g.Key.Item1-g.Key.Item2) + Math.Abs(g.Key.Item2-g.Key.Item3)))!.First());
-            }
+            var (tone,highlight) = SamplePalette(image);
+            Preferences.Tone = Hex(tone);
+            Preferences.Highlight = Hex(highlight);
         }
+        UsePhoto(path,image);
+    }
+
+    internal static void UsePhoto(string path, BitmapSource? photo)
+    {
         Photograph = photo;
         Preferences.Photo = path;
         PhotoError = null;
     }
 
-    private static void PrepareScene(string key)
+    internal static void RestorePhoto()
     {
-        if (key == "custom" && Photograph == null && Preferences.Photo.Length != 0 && PhotoError == null)
+        if (Photograph == null && Preferences.Photo.Length != 0 && PhotoError == null)
         {
             try { LoadPhoto(Preferences.Photo, false); }
             catch (Exception ex) { PhotoError = ex.Message; }
         }
+    }
+
+    private static void PrepareScene(string key)
+    {
+        if (key == "custom") RestorePhoto();
         Color tone = Parse(Preferences.Tone), accent = Parse(Preferences.Highlight);
         var drawing = new DrawingGroup();
         using (var d = drawing.Open())

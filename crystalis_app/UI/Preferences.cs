@@ -6,7 +6,7 @@ namespace Crystalis.UI;
 
 internal static class Preferences
 {
-    private const string SettingsKey = @"Software\Crystalis\Crystalis";
+    internal const string SettingsKey = @"Software\Crystalis\Crystalis";
     internal const string DefaultTheme = "cave";
     public static string Theme { get; set; } = DefaultTheme;
     internal static int Brightness = 100, Transparency = 35;
@@ -93,6 +93,7 @@ internal static partial class Themes
         All["custom"] = All["current"] with { Title = "Custom" };
     }
 
+    internal static IEnumerable<string> Presets => All.Keys.Where(key => key != "custom");
     internal static Cave? Cavern {get; private set;}
     public static void Apply(string SettingsKey)
     {

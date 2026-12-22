@@ -4,7 +4,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using Crystalis.UI;
 using static Crystalis.UI.Preferences;
-using Forms = System.Windows.Forms;
+using System.Windows.Media.Imaging;
 
 namespace Crystalis;
 
@@ -21,151 +21,195 @@ public partial class MainWindow
         if (key == "custom" && Themes.PhotoError != null) Notify(Level.Warning, Themes.PhotoError);
     }
 
-    private void OpenSettings(object sender, RoutedEventArgs e)
+    private static readonly (string Code, string Name)[] LanguagesList =
+        [("ru","Русский"), ("en","English"), ("es","Español"), ("de","Deutsch"),
+         ("fr","Français"), ("pt","Português"), ("zh","简体中文")];
+    private readonly TextBox[] rgb = new TextBox[3];
+    private bool editingAccent, syncingColor;
+    private Color baseDraft, accentDraft;
+
+    private void InitializeSettings()
     {
-        if (busy) return;
-        var window = CreateSettings();
-        window.ShowDialog();
-        SaveAppearance(this, EventArgs.Empty);
+        baseDraft = Themes.Parse(Tone);
+        accentDraft = Themes.Parse(Highlight);
+        Spectrum.Changed += color => SetDraft(color, false);
+        for (int i=0; i<3; i++)
+        {
+            var panel = new StackPanel { Margin = new(2,0,2,0) };
+            panel.Children.Add(new TextBlock { Text = "RGB"[i].ToString(), HorizontalAlignment = HorizontalAlignment.Center });
+            var input = rgb[i] = new TextBox { MaxLength = 3, TextAlignment = TextAlignment.Center, Height = 31 };
+            input.SetResourceReference(ForegroundProperty,"Text");
+            input.SetResourceReference(TextBox.CaretBrushProperty,"Accent");
+            input.TextChanged += (_,_) =>
+            {
+                if (syncingColor || !byte.TryParse(rgb[0].Text,out byte r) ||
+                    !byte.TryParse(rgb[1].Text,out byte g) || !byte.TryParse(rgb[2].Text,out byte b)) return;
+                SetDraft(Color.FromRgb(r,g,b),true);
+            };
+            input.LostKeyboardFocus += (_,_) => UpdateSwatches();
+            var box = new Border { Child = input, CornerRadius = new(7), Margin = new(0,3,0,0) };
+            box.SetResourceReference(Border.BackgroundProperty,"Surface");
+            panel.Children.Add(box);
+            Channels.Children.Add(panel);
+        }
     }
 
-    internal Window CreateSettings()
+    private void SettingsLabels()
     {
-        var window = Dialog("", 520, 735);
-        var content = new StackPanel { Margin = new Thickness(22,14,22,18) };
-        window.Content = new ScrollViewer { Content = content, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-        void Populate()
+        SettingsTitle.Text = T("Settings","Настройки");
+        GeneralTitle.Text = T("General","Основные");
+        var language = LanguagesList.FirstOrDefault(l => l.Code == Preferences.Language, LanguagesList[1]);
+        Languages.Content = LanguageLabel(language.Code,language.Name,true);
+        TraySwitch.Content = T("Minimize to tray","Сворачивать в трей");
+        TraySwitch.IsChecked = ToTray;
+        LookTitle.Text = T("Appearance","Оформление");
+        MotionSwitch.Content = T("Animations","Анимации");
+        ProtectionTitle.Text = T("Protected processes","Защищённые процессы");
+        ProtectionHint.Text = T("Right-click a process to protect it.","Нажмите правой кнопкой на процесс, чтобы защитить его.");
+        ProtectedItems.Children.Clear();
+        foreach (var path in Protected.Order())
         {
-            content.Children.Clear();
-            window.Title = T("Settings", "Настройки");
-            StackPanel Section(string name)
+            var remove = Command("×   " + Path.GetFileName(path), () =>
             {
-                var panel = new StackPanel();
-                var box = new Border { CornerRadius = new(14), Padding = new(16,12,16,12), Child = panel, Margin = new(0,5,0,5) };
-                box.SetResourceReference(BackgroundProperty, "Panel");
-                content.Children.Add(box);
-                var title = new TextBlock { Text = name, FontSize = 16, FontWeight = FontWeights.SemiBold, Margin = new(0,0,0,7) };
-                title.SetResourceReference(TextBlock.ForegroundProperty, "Accent");
-                panel.Children.Add(title);
-                return panel;
-            }
-            void Switch(StackPanel panel, string name, bool value, Action<bool> changed)
-            {
-                var toggle = new CheckBox { Content = name, IsChecked = value, Style = (Style)FindResource("MotionSwitch") };
-                toggle.Click += (_,_) => changed(toggle.IsChecked == true);
-                panel.Children.Add(toggle);
-            }
-            void Range(StackPanel panel, string name, Slider source)
-            {
-                var label = new TextBlock { Margin = new(0,6,0,0) };
-                var slider = new Slider { Maximum = source.Maximum, Value = source.Value, Style = (Style)FindResource("AppearanceSlider") };
-                void Sync() => label.Text = $"{name}    {(int)slider.Value}%";
-                slider.ValueChanged += (_,_) => { source.Value = slider.Value; Sync(); };
-                Sync();
-                panel.Children.Add(label);
-                panel.Children.Add(slider);
-            }
-            var general = Section(T("General","Основные"));
-            var languages = new[] { ("ru","Русский"), ("en","English"), ("es","Español"), ("de","Deutsch"),
-                ("fr","Français"), ("pt","Português"), ("zh","简体中文") };
-            var lang = languages.FirstOrDefault(l => l.Item1 == Preferences.Language, languages[1]);
-            var languageButton = Command(LanguageLabel(lang.Item1, lang.Item2, true));
-            languageButton.Click += (_,_) => ShowChoices(languageButton, languages.Select(l =>
-                Command(LanguageLabel(l.Item1,l.Item2,false), () =>
-                {
-                    Preferences.Language = l.Item1;
-                    Persist("language", l.Item1);
-                    Dismiss();
-                    Labels();
-                    rows.Clear();
-                    Render();
-                    Populate();
-                })));
-            general.Children.Add(languageButton);
-            Switch(general,T("Minimize to tray","Сворачивать в трей"),ToTray,
-                value => { ToTray = value; Persist("tray",value ? "1" : "0"); });
-            var look = Section(T("Appearance","Оформление"));
-            var preview = new Button { Padding = new(0), HorizontalContentAlignment = HorizontalAlignment.Stretch };
-            var banner = new Border { Height = 88, CornerRadius = new(10) };
-            var background = new ImageBrush { Stretch = Stretch.UniformToFill };
-            background.ImageSource = (ImageSource)FindResource("ThemeScene");
-            banner.Background = background;
-            banner.Child = new TextBlock { Text = "  " + ThemeName(Preferences.Theme) + "    ▾  ", FontWeight = FontWeights.Bold,
-                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
-                Padding = new(6), Margin = new(8), Foreground = Brushes.White, Background = new SolidColorBrush(Color.FromArgb(185,8,14,25)) };
-            preview.Content = banner;
-            preview.Click += (_,_) => ShowChoices(preview, Themes.All.Keys.Select(k =>
-                Command(ThemeName(k), () => { ChangeTheme(k); Populate(); })));
-            look.Children.Add(preview);
-            if (Preferences.Theme == "lake") look.Children.Add(new TextBlock { Text = T("Follows local time","Меняется по местному времени"), Margin = new(0,6,0,0) });
-            Switch(look,T("Animations","Анимации"),Motion,value =>
-            {
-                AnimateScene.IsChecked = value;
-                MotionChanged(this,new RoutedEventArgs());
+                Protected.Remove(path);
+                Persist("protected",string.Join("\n",Protected));
+                rows.Clear();
+                SettingsLabels();
             });
-            Range(look,T("Brightness","Яркость фона"),Light);
-            Range(look,T("Panel transparency","Прозрачность панелей"),Transparency);
-            var custom = Section(T("Custom","Своя тема"));
-            void SaveCustom()
-            {
-                Persist("photo",Photo);
-                Persist("tone",Tone);
-                Persist("highlight",Highlight);
-                ChangeTheme("custom");
-                Populate();
-            }
-            custom.Children.Add(Command(T("Choose photo & match colors","Выбрать фото и подобрать цвета"), () =>
-            {
-                var file = new Microsoft.Win32.OpenFileDialog { Filter = "PNG, JPEG, BMP|*.png;*.jpg;*.jpeg;*.bmp" };
-                if (file.ShowDialog(window) != true) return;
-                try { Themes.LoadPhoto(file.FileName, true); SaveCustom(); }
-                catch (Exception ex) { MessageBox.Show(window, ex.Message, window.Title); }
-            }));
-            if (Photo.Length != 0)
-            {
-                var remove = Command("×   " + Path.GetFileName(Photo), () => { Themes.LoadPhoto("",false); SaveCustom(); });
-                remove.ToolTip = Photo;
-                custom.Children.Add(remove);
-            }
-            var colors = new UniformGrid { Columns = 2 };
-            custom.Children.Add(colors);
-            void Swatch(string label, string hex, Action<string> set)
-            {
-                var color = Themes.Parse(hex);
-                var button = Command(label, () =>
-                {
-                    using var picker = new Forms.ColorDialog { FullOpen = true, Color = System.Drawing.Color.FromArgb(color.R,color.G,color.B) };
-                    if (picker.ShowDialog() != Forms.DialogResult.OK) return;
-                    set(Themes.Hex(Color.FromRgb(picker.Color.R,picker.Color.G,picker.Color.B)));
-                    SaveCustom();
-                });
-                button.ToolTip = hex;
-                button.BorderThickness = new(0,0,0,4);
-                button.BorderBrush = new SolidColorBrush(color);
-                colors.Children.Add(button);
-            }
-            Swatch(T("Base","Основа"),Tone,v => Tone = v);
-            Swatch(T("Accent","Акцент"),Highlight,v => Highlight = v);
-            if (Protected.Count > 0)
-            {
-                var protection = Section(T("Protected processes","Защищённые процессы"));
-                foreach (string path in Protected.Order())
-                {
-                    var remove = Command("×   " + Path.GetFileName(path), () =>
-                    {
-                        Protected.Remove(path);
-                        Persist("protected",string.Join("\n",Protected));
-                        rows.Clear();
-                        Render();
-                        Populate();
-                    });
-                    remove.ToolTip = path;
-                    protection.Children.Add(remove);
-                }
-            }
+            remove.ToolTip = path;
+            ProtectedItems.Children.Add(remove);
         }
-        Populate();
-        return window;
+        PhotoTitle.Text = T("My background","Свой фон");
+        PhotoHint.Text = T("Click + to choose a photo in File Explorer","Нажмите на плюс, чтобы выбрать фото в Проводнике");
+        ReplacePhoto.Text = T("Replace photo","Заменить фото");
+        RemovePhoto.ToolTip = T("Remove photo","Убрать фото");
+        PaletteTitle.Text = T("Custom","Своя тема");
+        BaseTitle.Text = T("Base","Основа");
+        AccentTitle.Text = T("Accent","Акцент");
+        MatchPhoto.Content = T("Match photo","Цвета из фото");
+        ApplyCustom.Content = T("Apply custom theme","Применить свою тему");
+        Themes.RestorePhoto();
+        if (Themes.PhotoError != null) Notify(Level.Warning,Themes.PhotoError);
+        bool hasPhoto = Themes.Photograph != null;
+        RemovePhoto.Visibility = Show(Photo.Length != 0);
+        MatchPhoto.Visibility = ReplacePhoto.Visibility = Show(hasPhoto);
+        PhotoOutline.Visibility = PhotoPrompt.Visibility = Show(!hasPhoto);
+        PhotoPreview.Background = hasPhoto ? new ImageBrush(Themes.Photograph) { Stretch = Stretch.UniformToFill } : null;
+        UpdateSwatches();
+    }
+
+    private void ChooseLanguage(object sender, RoutedEventArgs e) =>
+        ShowChoices(Languages, LanguagesList.Select(l => Command(LanguageLabel(l.Code,l.Name,false), () =>
+        {
+            Preferences.Language = l.Code;
+            Persist("language",l.Code);
+            Dismiss();
+            rows.Clear();
+            Labels();
+        })));
+
+    private void TrayChanged(object sender, RoutedEventArgs e)
+    {
+        ToTray = TraySwitch.IsChecked == true;
+        Persist("tray",ToTray ? "1" : "0");
+    }
+
+    private void SetMotion(object sender, RoutedEventArgs e)
+    {
+        AnimateScene.IsChecked = MotionSwitch.IsChecked;
+        MotionChanged(sender,e);
+    }
+
+    private void SelectSwatch(object sender, RoutedEventArgs e)
+    {
+        editingAccent = sender == AccentButton;
+        UpdateSwatches();
+    }
+
+    private void SetDraft(Color color, bool fromRgb)
+    {
+        if (editingAccent) accentDraft = color; else baseDraft = color;
+        UpdateSwatches(fromRgb, !fromRgb);
+    }
+
+    private void UpdateSwatches(bool fromRgb = false, bool fromField = false)
+    {
+        BaseChip.Background = new SolidColorBrush(baseDraft);
+        AccentChip.Background = new SolidColorBrush(accentDraft);
+        BaseHex.Text = Themes.Hex(baseDraft);
+        AccentHex.Text = Themes.Hex(accentDraft);
+        BaseButton.SetResourceReference(BorderBrushProperty,editingAccent ? "Surface" : "Accent");
+        AccentButton.SetResourceReference(BorderBrushProperty,editingAccent ? "Accent" : "Surface");
+        var color = editingAccent ? accentDraft : baseDraft;
+        if (!fromField) Spectrum.SetColor(color);
+        if (fromRgb) return;
+        syncingColor = true;
+        rgb[0].Text = color.R.ToString();
+        rgb[1].Text = color.G.ToString();
+        rgb[2].Text = color.B.ToString();
+        syncingColor = false;
+    }
+
+    private void ApplyPalette(object sender, RoutedEventArgs e)
+    {
+        Tone = Themes.Hex(baseDraft);
+        Highlight = Themes.Hex(accentDraft);
+        Persist("tone",Tone);
+        Persist("highlight",Highlight);
+        ChangeTheme("custom");
+        Fade(PhotoButton);
+    }
+
+    private static string SavedPhoto => Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData),"Crystalis","Background.png");
+
+    private void ChoosePhoto(object sender, RoutedEventArgs e)
+    {
+        var file = new Microsoft.Win32.OpenFileDialog { Filter = "PNG, JPEG, BMP|*.png;*.jpg;*.jpeg;*.bmp" };
+        if (file.ShowDialog(this) != true) return;
+        try
+        {
+            var image = Themes.DecodePhoto(file.FileName);
+            SavePhoto(image, SavedPhoto);
+            Themes.UsePhoto(SavedPhoto,image);
+            Persist("photo",Photo);
+            MatchPalette(sender,e);
+        }
+        catch (Exception ex) { Notify(Level.Error,ex.Message); }
+    }
+
+    internal static void SavePhoto(BitmapSource image, string destination)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+        string temporary = destination + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            var png = new PngBitmapEncoder();
+            png.Frames.Add(BitmapFrame.Create(image));
+            using (var stream = new FileStream(temporary,FileMode.CreateNew,FileAccess.Write)) png.Save(stream);
+            File.Move(temporary,destination,true);
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    private void ClearPhoto(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (Photo == SavedPhoto) File.Delete(SavedPhoto);
+            Themes.LoadPhoto("",false);
+            Persist("photo","");
+            if (Preferences.Theme == "custom") ChangeTheme("custom");
+            else SettingsLabels();
+        }
+        catch (Exception ex) { Notify(Level.Error,ex.Message); }
+    }
+
+    private void MatchPalette(object sender, RoutedEventArgs e)
+    {
+        if (Themes.Photograph == null) return;
+        (baseDraft,accentDraft) = Themes.SamplePalette(Themes.Photograph);
+        ApplyPalette(sender,e);
     }
 
     private Button Command(object label, Action? action = null)

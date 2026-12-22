@@ -4,6 +4,13 @@ internal static class Translations
 {
     // Columns follow the language order in Settings after Russian and English.
     private static readonly Dictionary<string, string[]> Rows = """
+My background|Mi fondo|Mein Hintergrund|Mon fond|O meu fundo|自定义背景
+Click + to choose a photo in File Explorer|Pulsa + para elegir una foto|Mit + ein Foto im Explorer wählen|Cliquez sur + pour choisir une photo|Clique em + para escolher uma foto|点击 + 在文件资源管理器中选择照片
+Replace photo|Cambiar foto|Foto ersetzen|Changer la photo|Trocar foto|更换照片
+Remove photo|Quitar foto|Foto entfernen|Retirer la photo|Remover foto|移除照片
+Match photo|Colores de la foto|Fotofarben|Couleurs de la photo|Cores da foto|提取照片配色
+Apply custom theme|Aplicar tema personal|Eigenes Design anwenden|Appliquer mon thème|Aplicar tema pessoal|应用自定义主题
+Right-click a process to protect it.|Haz clic derecho en un proceso para protegerlo.|Schützen Sie einen Prozess per Rechtsklick.|Faites un clic droit sur un processus pour le protéger.|Clique com o botão direito num processo para o proteger.|右键单击进程以保护它。
 Accent|Acento|Akzent|Accent|Destaque|强调色
 Animations|Animaciones|Animationen|Animations|Animações|动画
 Appearance|Apariencia|Darstellung|Apparence|Aparência|外观
