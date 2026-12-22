@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly ObservableCollection<ItemRow> rows = [];
     private readonly HashSet<string> checkedApps = [];
     private readonly string[] queries = ["", ""];
+    private readonly DispatcherTimer daylight = new() { Interval = TimeSpan.FromMinutes(1) };
     private readonly DispatcherTimer hide = new() { Interval = TimeSpan.FromSeconds(6) };
     private readonly DispatcherTimer searchDelay = new() { Interval = TimeSpan.FromMilliseconds(130) };
     private Catalog? catalog;
@@ -76,6 +77,7 @@ public partial class MainWindow : Window
         };
         Closed += async (_, _) =>
         {
+            daylight.Stop();
             motion.Dispose();
             caveMotion?.Dispose();
             Scene.Source = null;
@@ -86,6 +88,13 @@ public partial class MainWindow : Window
             if (!scanningProcesses) await ReleaseGpuAsync();
         };
         Loaded += Start;
+        daylight.Tick += (_,_) =>
+        {
+            if (Preferences.Theme != "lake") return;
+            Themes.Apply("lake");
+            RefreshMotion();
+        };
+        daylight.Start();
         InitializeAppearance();
         Labels();
     }
@@ -107,6 +116,7 @@ public partial class MainWindow : Window
     {
         polling.Tick += async (_, _) => { if (!scanningProcesses) await Sample(); };
         UpdatePolling();
+        if (Preferences.Theme == "custom" && Themes.PhotoError != null) Notify(Level.Warning, Themes.PhotoError);
         _ = Sample();
         Dispatcher.InvokeAsync(() =>
         {
@@ -145,8 +155,7 @@ public partial class MainWindow : Window
         Apps.Content = T("Apps", "Приложения");
         Tagline.Text = T("PROCESS MANAGER", "ДИСПЕТЧЕР ПРОЦЕССОВ");
         Theme.Content = ThemeName(Preferences.Theme);
-        Lang.Content = Russian ? "RU" : "EN";
-        Lang.ToolTip = Russian ? "English" : "Русский";
+        Lang.ToolTip = T("Settings", "Настройки");
         Heading.Text = page switch { 1 => T("Applications", "Приложения"), _ => (string)Processes.Content };
         foreach (var b in new[] { Processes, Apps })
         {
@@ -173,6 +182,7 @@ public partial class MainWindow : Window
 
     private string ActionName => page switch { 1 => T("Uninstall", "Удалить"), _ => T("Close selected", "Завершить") };
     private static string ThemeName(string key) => key == "current" ? T("Moonlight", "Лунная ночь") :
+        key == "lake" ? T("Still Lake", "Тихое озеро") : key == "custom" ? T("Custom", "Своя тема") :
         key == "cave" ? T("Cave","Пещера") : Themes.All[key].Title;
     private static Visibility Show(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
 
@@ -209,27 +219,12 @@ public partial class MainWindow : Window
             option.Click += (_, _) =>
             {
                 Picker.IsOpen = false;
-                Preferences.Theme = key;
-                Themes.Apply(key);
-                RefreshMotion();
-                Persist("theme", key);
-                Labels();
-                Fade(Body);
+                ChangeTheme(key);
             };
             Options.Children.Add(option);
         }
         Picker.PlacementTarget = (Button)sender;
         Picker.IsOpen = true;
-    }
-
-    private void SwitchLanguage(object sender, RoutedEventArgs e)
-    {
-        Dismiss();
-        Russian = !Russian;
-        Persist("language", Russian ? "ru" : "en");
-        Labels();
-        rows.Clear();
-        Render();
     }
 
     private void Persist(string key, string value)
@@ -264,7 +259,15 @@ public partial class MainWindow : Window
 
         Labels();
         if (page == 0 || catalog != null) Render();
-        Fade(Body);
+        if (Motion && SystemParameters.ClientAreaAnimation)
+        {
+            var slide = new TranslateTransform();
+            Body.RenderTransform = slide;
+            var duration = TimeSpan.FromMilliseconds(220);
+            slide.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(page == 1 ? 26 : -26, 0, duration)
+                { EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut } });
+            Body.BeginAnimation(OpacityProperty, new DoubleAnimation(.22, 1, duration) { FillBehavior = FillBehavior.Stop });
+        }
         if (page == 0 || catalog == null) await RefreshPage();
     }
 
@@ -303,7 +306,7 @@ public partial class MainWindow : Window
 
     private static void Fade(UIElement element)
     {
-        if (SystemParameters.ClientAreaAnimation)
+        if (Motion && SystemParameters.ClientAreaAnimation)
             element.BeginAnimation(OpacityProperty, new DoubleAnimation(.78, 1, TimeSpan.FromMilliseconds(150))
                 { FillBehavior = FillBehavior.Stop });
     }

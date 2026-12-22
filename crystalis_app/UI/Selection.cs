@@ -19,7 +19,7 @@ public partial class MainWindow
 
     // Keep only the current inventory. A refresh or language change invalidates the card labels.
     private Catalog? tileCatalog;
-    private bool tileLanguage;
+    private string? tileLanguage;
     private readonly Dictionary<InstalledApp, ItemRow> cards = new(ReferenceEqualityComparer.Instance);
 
     private ItemRow Card(InstalledApp a)
@@ -42,10 +42,10 @@ public partial class MainWindow
 
     private int AppTiles()
     {
-        if (!ReferenceEquals(tileCatalog, catalog) || tileLanguage != Russian)
+        if (!ReferenceEquals(tileCatalog, catalog) || tileLanguage != Preferences.Language)
         {
             tileCatalog = catalog;
-            tileLanguage = Russian;
+            tileLanguage = Preferences.Language;
             cards.Clear();
         }
         string query = queries[page].Trim();
@@ -55,7 +55,7 @@ public partial class MainWindow
 
         if (Tiles.ItemsSource is not List<ItemRow> prior || !prior.SequenceEqual(tiles))
             Tiles.ItemsSource = tiles;
-        Subtitle.Text = T($"Installed applications   ·   {tiles.Count}", $"Установленные приложения   ·   {tiles.Count}");
+        Subtitle.Text = T("Installed applications", "Установленные приложения") + $"   ·   {tiles.Count}";
         return tiles.Count;
     }
 
@@ -84,7 +84,7 @@ public partial class MainWindow
             chosen = apps.Length;
             int unknown = apps.Count(a => a.Size == null);
             Summary.Text = T("Selected size", "Размер выбранных") + "   " + Bytes(apps.Sum(a => a.Size ?? 0)) +
-                (unknown == 0 ? "" : T($"  (+{unknown} unknown)", $"  (без размера — {unknown})"));
+                (unknown == 0 ? "" : "  (+" + unknown + " " + T("unknown", "без размера") + ")");
         }
 
         bool reading = loading != null;
@@ -94,7 +94,7 @@ public partial class MainWindow
         if (reading) Subtitle.Text = progress;
         Count.Text = chosen.ToString();
         Ring.Value = SelectionPercent(chosen, total);
-        Selection.Text = busy ? operation : T($"{chosen} of {total} selected", $"Выбрано {chosen} из {total}");
+        Selection.Text = busy ? operation : string.Format(T("{0} of {1} selected", "Выбрано {0} из {1}"), chosen, total);
         Empty.Text = reading || page == 0 && scanningProcesses ? progress :
             queries[page].Length > 0 ? T("No matches. Try another search.", "Совпадений нет. Измените запрос.") :
             T("No entries. Press F5 to refresh.", "Записей нет. Нажмите F5 для обновления.");

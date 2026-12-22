@@ -12,8 +12,15 @@ internal static class Preferences
     internal static int Brightness = 100, Transparency = 35;
     internal static bool Motion = true;
     internal static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase);
-    public static bool Russian { get; set; }
-    public static string T(string english, string russian) => Russian ? russian : english;
+    internal static string Language = "en";
+    public static bool Russian { get => Language == "ru"; set => Language = value ? "ru" : "en"; }
+    internal static string Photo = "", Tone = "#244568", Highlight = "#91E7DB";
+    public static string T(string english, string russian) => Language switch
+    {
+        "ru" => russian,
+        "en" => english,
+        _ => Translations.Get(english, Language)
+    };
 
     internal static string ResolveTheme(string name) => name switch
     {
@@ -32,10 +39,13 @@ internal static class Preferences
             if (settings.GetValue("brightness") is int light) Brightness = Math.Clamp(light, 0, 100);
             if (settings.GetValue("transparency") is int alpha) Transparency = Math.Clamp(alpha, 0, 55);
             Motion = settings.GetValue("motion") is not 0;
+            Language = settings.GetValue("language") as string ?? "en";
+            Photo = settings.GetValue("photo") as string ?? "";
+            Tone = settings.GetValue("tone") as string ?? Tone;
+            Highlight = settings.GetValue("highlight") as string ?? Highlight;
             Protected.Clear();
             if (settings.GetValue("protected") is string paths)
                 Protected.UnionWith(paths.Split('\n', StringSplitOptions.RemoveEmptyEntries));
-            Russian = settings.GetValue("language") as string == "ru";
         }
         catch (Exception ex) when (ex is IOException or System.Security.SecurityException or UnauthorizedAccessException) { }
     }
@@ -54,7 +64,7 @@ internal static class Preferences
         settings.SetValue("motion", Motion ? 1 : 0);
     }
 }
-internal static class Themes
+internal static partial class Themes
 {
     internal record Palette(string Title, string Base, string Panel, string Surface, string Hover, string Border,
         string Text, string Muted, string Accent, string Good, string Warn, string Bad, string Ink,
@@ -75,9 +85,16 @@ internal static class Themes
         ["pine"] = new("Pine Tree", "#112F29","#184135","#20513F","#265B48","#39745D","#F1FFF6","#CBEAD8",
             "#9CF4B4","#89F4E4","#FFDF52","#FFC6B9","#0A3324","#FFA98F","#3D190E") { Secondary = "#E6C788" },
     };
+    static Themes()
+    {
+        All["lake"] = All["current"] with { Title = "Still Lake" };
+        All["custom"] = All["current"] with { Title = "Custom" };
+    }
+
     internal static Cave? Cavern {get; private set;}
     public static void Apply(string SettingsKey)
     {
+        if (SettingsKey is "lake" or "custom") PrepareScene(SettingsKey);
         var palette = All[SettingsKey];
         if (SettingsKey=="cave")
         {

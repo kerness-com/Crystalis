@@ -14,7 +14,7 @@
 
 Download **Crystalis.exe** and open it. The standalone build includes the .NET runtime. If you already have the .NET 8 Desktop Runtime for x64, you can use the [smaller ZIP](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis-Fast-win-x64.zip). Extract the entire folder before opening the executable.
 
-Crystalis supports English and Russian. Open the theme menu to adjust brightness, panel transparency, or animation. The five backgrounds are Cave, Sakura, Moonlight, Molten, and Pine Tree.
+Open Settings (gear) to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. With animations enabled, Cave shifts crystal colors with CPU or GPU load. Custom samples a local photo or uses a two-color gradient. Keep the photo at its original path. Colors are adjusted for contrast.
 
 ## Find out what's slowing down your PC
 

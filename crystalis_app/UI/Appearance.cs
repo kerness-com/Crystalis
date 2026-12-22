@@ -76,7 +76,7 @@ public partial class MainWindow
             SystemParameters.ClientAreaAnimation && !lifetime.IsCancellationRequested;
         if (animate && cave) caveMotion = new Cave.Motion(Themes.Cavern!, Frame);
         Scene.SetCurrentValue(System.Windows.Controls.Image.SourceProperty,
-            caveMotion?.Image ?? (animate ? motion.Animate(source) : source));
+            caveMotion?.Image ?? (animate && Preferences.Theme is not ("lake" or "custom") ? motion.Animate(source) : source));
     }
 }
 

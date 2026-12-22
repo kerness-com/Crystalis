@@ -33,6 +33,29 @@ internal static partial class Program
         window.Show();
         Wait(() => window.Rows.Items.Count > 0 && window.Cpu.Text.Contains('%'));
         VerifyIcons(window);
+        foreach (var lang in new[] { "es", "de", "fr", "pt", "zh" })
+            Check(Translations.Get("Settings",lang) != "Settings" && Translations.Get("Uninstall",lang) != "Uninstall",
+                "Localized settings and actions " + lang);
+        var photo = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png");
+        try
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(ico.Frames.Last()));
+            using (var stream = File.Create(photo)) encoder.Save(stream);
+            Themes.LoadPhoto(photo,true);
+            Themes.Apply("custom");
+            Check(Themes.Photograph?.IsFrozen == true && Preferences.Tone != "#244568", "Photo palette");
+            Themes.LoadPhoto("",false);
+            Themes.Apply("current");
+        }
+        finally { File.Delete(photo); }
+        var settings = window.CreateSettings();
+        settings.ShowActivated = false;
+        settings.Show();
+        settings.UpdateLayout();
+        Check(Descendants(settings).OfType<Slider>().Count() == 2, "Settings sliders");
+        Capture(settings, "settings");
+        settings.Close();
         var packaged = window.Rows.Items.OfType<ItemRow>().FirstOrDefault(r =>
             r.IconPath.Contains(@"\WindowsApps\", StringComparison.OrdinalIgnoreCase) &&
             Crystalis.Applications.Store.ProcessLogo(r.IconPath) != "");
@@ -45,8 +68,8 @@ internal static partial class Program
             window.Rows.ScrollIntoView(window.Rows.Items[0]);
         }
         Check(window.Ram.Text.Contains('%') && window.Gpu.Text.StartsWith("GPU"), "WPF live meters");
-        Check(Themes.All.Keys.ToHashSet().SetEquals(["cave", "current", "sakura", "molten", "pine"]),
-            "Five available themes");
+        Check(Themes.All.Keys.ToHashSet().SetEquals(["cave", "current", "sakura", "molten", "pine", "lake", "custom"]),
+            "Available themes");
         foreach (string old in new[] { "iris", "violet", "daylight", "ocean" })
             Check(Preferences.ResolveTheme(old) == "current", "Migrate to Moonlight from " + old);
         Check(Preferences.ResolveTheme("modern") == "cave", "Migrate Modern to Cave");
@@ -56,9 +79,11 @@ internal static partial class Program
             Themes.Apply(key);
             window.RefreshMotion();
             var artwork = (DrawingGroup)((DrawingImage)app.FindResource("Scene." + key)).Drawing;
-            var images = key == "cave" ? new[] { (ImageDrawing)app.FindResource("Cave.Gallery") }
+            bool generated = key is "lake" or "custom";
+            if (generated) Check(artwork.IsFrozen && !artwork.Bounds.IsEmpty, "Generated scene " + key);
+            var images = generated ? [] : key == "cave" ? new[] { (ImageDrawing)app.FindResource("Cave.Gallery") }
                 : artwork.Children.Cast<ImageDrawing>().ToArray();
-            Check(images.Length > 0 && images.All(image => image.ImageSource is
+            Check(generated || images.Length > 0 && images.All(image => image.ImageSource is
                 System.Windows.Media.Imaging.BitmapSource { PixelWidth: > 0, PixelHeight: > 0 }),
                 "Embedded PNG layers " + key);
             if (key == "cave")
@@ -73,7 +98,7 @@ internal static partial class Program
                 Check(window.RamBar.Foreground == app.Resources["Secondary"] &&
                     app.Resources["ScrollTint"] == app.Resources["Accent"], "Cave meter and scroll tint");
             }
-            if (SystemParameters.ClientAreaAnimation)
+            if (!generated && SystemParameters.ClientAreaAnimation)
             {
                 var original = (DrawingImage)app.FindResource("Scene." + key);
                 var drawing = (DrawingGroup)((DrawingImage)window.Scene.Source).Drawing;
@@ -96,7 +121,7 @@ internal static partial class Program
             }
             window.Body.IsEnabled = false;
             window.UpdateLayout();
-            Check((!ReferenceEquals(window.Scene.Source, app.FindResource("Scene." + key))) == SystemParameters.ClientAreaAnimation, "Motion setting " + key);
+            Check((!ReferenceEquals(window.Scene.Source, app.FindResource("Scene." + key))) == (!generated && SystemParameters.ClientAreaAnimation), "Motion setting " + key);
             Check(window.Scene.Source is DrawingImage { Drawing: DrawingGroup } && window.Scene.ActualWidth >= window.Frame.ActualWidth - 1 &&
                 window.Scene.ActualHeight >= window.Frame.ActualHeight - 1 &&
                 !window.Scene.IsHitTestVisible, "Theme artwork " + key);
@@ -431,14 +456,3 @@ internal static partial class Program
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-

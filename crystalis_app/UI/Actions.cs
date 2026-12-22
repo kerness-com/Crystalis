@@ -97,9 +97,9 @@ public partial class MainWindow
             if (result.Removed) done++;
             if (result.Removed && !result.Restart && result.Issue == null && result.Remaining != null)
                 reviews.AddRange(await Task.Run(() => CacheReview.Find(app).ToArray()));
-            if (result.Restart) issues.Add(app.Name + T(" — restart required.", " — требуется перезапуск."));
+            if (result.Restart) issues.Add(app.Name + " — " + T("restart required.", "требуется перезапуск."));
             if (result.Remaining != null)
-                issues.Add(app.Name + T(" — possible leftovers or unchecked paths", " — возможные остатки или непроверенные пути")
+                issues.Add(app.Name + " — " + T("possible leftovers or unchecked paths", "возможные остатки или непроверенные пути")
                     + "\n" + result.Remaining);
             if (result.Issue != null)
             {
@@ -124,9 +124,9 @@ public partial class MainWindow
             issues.Add(T("Close running apps and check Windows permissions. If WinGet is unavailable, use Installed apps in Windows Settings.",
                 "Закройте приложения и проверьте права доступа. Если WinGet недоступен, откройте список приложений в параметрах Windows."));
         var report = Report(done, apps.Length, issues, T("Uninstalled", "Удалено"));
-        return issues.Count == 0 ? (report.Item1, report.Item2 + T(
-            "\nQuick check found no leftovers in the paths checked.",
-            "\nБыстрая проверка не нашла остатков по проверенным путям.")) : report;
+        return issues.Count == 0 ? (report.Item1, report.Item2 + "\n" + T(
+            "Quick check found no leftovers in the paths checked.",
+            "Быстрая проверка не нашла остатков по проверенным путям.")) : report;
     }
 
     private Window Dialog(string title, int width, int height)

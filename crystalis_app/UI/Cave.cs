@@ -13,7 +13,7 @@ internal sealed class Cave
     private readonly DrawingGroup still = new();
     private readonly List<Vein> veins = [];
     private readonly Drawing mist;
-    private readonly record struct Vein(Drawing Light, double Period, double Phase, double Minimum);
+    private readonly record struct Vein(Drawing Light, Drawing Gems, double Period, double Phase, double Minimum);
     private static readonly Rect Bounds = new(-12, -12, 1224, 844);
     internal DrawingImage Image { get; }
 
@@ -187,7 +187,7 @@ internal sealed class Cave
             g.DrawDrawing(lip);
             Aura(g, origin, size * .6, size * .51, hue, 94);
         });
-        veins.Add(new(light, R(4.6, 10.8), (veins.Count * .618 + R(.31, .47)) % 1, R(.38, .46)));
+        veins.Add(new(light, gems, R(4.6, 10.8), (veins.Count * .618 + R(.31, .47)) % 1, R(.38, .46)));
     }
 
     private static Drawing Blur(Drawing source, double radius)
@@ -258,6 +258,17 @@ internal sealed class Cave
         private readonly FrameworkElement host;
         internal DrawingImage Image { get; }
 
+        private readonly SolidColorBrush tint = new(Colors.Transparent);
+        internal void SetLoad(double percent)
+        {
+            double load = Math.Clamp(percent / 100, 0, 1);
+            var color = load < .5 ? Themes.Mix(Colors.DeepSkyBlue, Colors.Gold, load * 2)
+                : Themes.Mix(Colors.Gold, Colors.OrangeRed, load * 2 - 1);
+            color.A = (byte)(40 + load * 113);
+            tint.BeginAnimation(SolidColorBrush.ColorProperty, new System.Windows.Media.Animation.ColorAnimation(
+                tint.Color, color, TimeSpan.FromMilliseconds(850)));
+        }
+
         internal Motion(Cave cave, FrameworkElement host)
         {
             this.cave = cave;
@@ -268,6 +279,9 @@ internal sealed class Cave
             foreach (var vein in cave.veins)
             {
                 var layer = new DrawingGroup { Children = { vein.Light } };
+                var overlay = new DrawingGroup { OpacityMask = new DrawingBrush(vein.Gems) };
+                using (var d = overlay.Open()) d.DrawRectangle(tint, null, vein.Gems.Bounds);
+                layer.Children.Add(overlay);
                 lamps.Add(layer);
                 scene.Children.Add(layer);
             }

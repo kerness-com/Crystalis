@@ -16,6 +16,7 @@ public partial class MainWindow
 
     private void UpdateMeters()
     {
+        caveMotion?.SetLoad(Math.Max(cpu ?? 0, gpu?.Overall ?? 0));
         Cpu.Text = "CPU  " + Percent(cpu);
         Gpu.Text = "GPU  " + Percent(gpu?.Overall);
         Ram.Text = "RAM  " + Percent(ram);
@@ -241,8 +242,8 @@ public partial class MainWindow
                     row.DetailCount = detailCount;
                     row.HasChildren = parent;
                     row.Detail = $"PID {p.Key.Pid}   ·   " + (parent
-                        ? T($"{detailCount} processes", $"Процессов — {detailCount}")
-                        : T(detailCount == 1 ? "1 thread" : $"{detailCount} threads", $"Потоков — {detailCount}"));
+                        ? string.Format(T("{0} processes", "Процессов — {0}"), detailCount)
+                        : Preferences.Language == "en" && detailCount == 1 ? "1 thread" : string.Format(T("{0} threads", "Потоков — {0}"), detailCount));
                 }
                 visible.Add(row);
             }
