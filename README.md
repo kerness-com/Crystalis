@@ -3,20 +3,39 @@
 </p>
 
 <h1 align="center">Crystalis</h1>
-<p align="center">Track resource usage, close process trees, and uninstall apps on Windows.</p>
+<p align="center">A Windows task manager and uninstaller with live CPU, GPU and memory graphs.</p>
+
 <p align="center">
-  <a href="https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis.exe"><strong>Download for Windows x64</strong></a> ·
-  <a href="https://github.com/kerness-com/Crystalis/releases/latest">Release notes</a> ·
-  <a href="https://github.com/kerness-com/Crystalis/issues/new/choose">Report a bug</a>
+  <a href="https://github.com/kerness-com/Crystalis/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/kerness-com/Crystalis?color=91e5ff&amp;labelColor=151e38"></a>
+  <a href="https://github.com/kerness-com/Crystalis/actions/workflows/windows.yml"><img alt="Windows build" src="https://github.com/kerness-com/Crystalis/actions/workflows/windows.yml/badge.svg?branch=main"></a>
 </p>
 
-## Get started
+<p align="center">
+  <a href="https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis.exe"><strong>Download for Windows x64</strong></a>
+  · <a href="#install">Other downloads</a>
+  · <a href="https://github.com/kerness-com/Crystalis/releases">Release notes</a>
+  · <a href="https://github.com/kerness-com/Crystalis/issues/new/choose">Report a bug</a>
+</p>
 
-Download **Crystalis.exe** and open it. The standalone build includes the .NET runtime. If you already have the .NET 8 Desktop Runtime for x64, you can use the [smaller ZIP](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis-Fast-win-x64.zip). Extract the entire folder before opening the executable.
+<img src="docs/images/cavern.png" alt="Cave theme with violet and turquoise crystals growing along the edges of a subterranean lake" width="100%">
 
-Open Settings next to the theme menu to choose Russian, English, Spanish, German, French, Portuguese or Simplified Chinese. Adjust brightness, panel transparency and animation. Still Lake follows local time. Choose a preset from the top menu. To make a custom theme, click + under My background in Settings. Use a landscape image of 2560 × 1440 pixels for best results. Crystalis samples the photo and stores a resized copy at `%LOCALAPPDATA%\Crystalis\Background.png`. Remove photo clears that copy. Edit Base or Accent with the color square, hue strip or RGB inputs. Click Apply custom theme to save the colors or return to the saved photo after using a preset. Colors are adjusted for contrast.
+## Install
 
-Minimize to keep Crystalis in the notification area. Left-click its icon to restore the window. Right-click for themes, settings, a mini monitor with its own themed header (drag to move, click × to close) with 60 samples, or Exit. With tray mode enabled, closing the main window hides it. Use Exit from the tray menu to quit. Disable tray mode in Settings to remove the icon, minimize to the taskbar and quit on close.
+| Windows x64 | What to do |
+| --- | --- |
+| [Standalone EXE](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis.exe) | Open the downloaded file. It includes the .NET runtime. |
+| [Smaller ZIP](https://github.com/kerness-com/Crystalis/releases/latest/download/Crystalis-Fast-win-x64.zip) | Install the .NET 8 Desktop Runtime x64, extract the entire archive and open Crystalis.exe. |
+| [SHA-256 checksums](https://github.com/kerness-com/Crystalis/releases/latest/download/SHA256SUMS.txt) | Compare the matching entry with the result of `Get-FileHash .\Crystalis.exe` in PowerShell. |
+
+## Monitor from the desktop
+
+<img align="right" width="280" src="docs/images/widget.png" alt="Floating monitor showing 60 samples with example readings">
+
+Open **Settings → Mini monitor** to pin a small graph above your work. Drag the illustrated header to move it. Each line holds up to 60 readings. A dash means Windows has no reading available yet.
+
+With tray mode on, closing the main window keeps Crystalis running. Left-click the tray icon to restore it. Right-click to switch themes or choose **Exit**.
+
+<br clear="right">
 
 ## Find out what's slowing down your PC
 
@@ -38,6 +57,27 @@ Crystalis uses Windows Installer for MSI packages and Windows Appx for Store app
 After a successful uninstall without a pending restart, review eligible user caches by path and size. Nothing is selected initially. Confirming permanently deletes the selected files. Changed caches, links and inaccessible entries are skipped or reported.
 
 The quick check looks at the registered install location, executable when known, and common cache and app data folders. A matching name alone doesn't prove ownership. Crystalis leaves possible matches for review. It only automatically removes an extra MSI installation folder when it can verify that the folder is empty, unchanged, and exclusive to that app. A clean report covers the paths checked, not every file on the drive.
+
+## Personalize your workspace
+
+Pick a scene from the top bar. **Still Lake** follows the local time. **Cave** lights the rock faces with a slow pulse. Turn off animations in **Settings** for a still background.
+
+<details>
+<summary><strong>Settings preview and custom colors</strong></summary>
+
+![Settings with the photo chooser, saturation and brightness square, hue strip and RGB inputs](docs/images/settings-en.png)
+
+1. Click **+** under **My background**. For best results, use a 2560 × 1440 landscape photo.
+2. Crystalis samples two colors. Adjust **Base** and **Accent** in the color square or type RGB values. The interface adapts the colors for text contrast.
+3. Choose **Apply custom theme** to save your palette or return to the photo after trying a preset.
+
+Crystalis saves a resized copy at `%LOCALAPPDATA%\Crystalis\Background.png`. Removing the background clears that copy and leaves the original file alone.
+
+The language menu includes Русский, English, Español, Deutsch, Français, Português and 简体中文.
+
+</details>
+
+## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
