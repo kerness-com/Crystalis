@@ -4,13 +4,9 @@
 .vs/
 __pycache__/
 build/
-dist/*.exe
-dist/*.spec
-dist/publish/
 *.user
 
 /target/
-/dist/
 **/dist/
 .vscode/
 .idea/
@@ -22,3 +18,7 @@ dist/publish/
 Thumbs.db
 Desktop.ini
 /legacy/
+TestResults/
+artifacts/
+*.suo
+*.pdb

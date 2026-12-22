@@ -11,6 +11,7 @@ permissions:
 
 jobs:
   build:
+    if: github.ref_type != 'tag'
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
@@ -23,9 +24,32 @@ jobs:
       - run: rustup default stable-x86_64-pc-windows-msvc
       - run: dotnet build Crystalis.sln -c Release
       - run: .\build.bat
-      - uses: actions/upload-artifact@v7
+
+  release:
+    if: github.ref_type == 'tag'
+    runs-on: windows-2022
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
         with:
-          name: Crystalis-win-x64
-          path: dist/Crystalis.exe
-          if-no-files-found: error
-          retention-days: 7
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 8.0.x
+      - run: rustup default stable-x86_64-pc-windows-msvc
+      - run: .\build.bat
+      - name: Prepare Windows release
+        working-directory: dist
+        run: |
+          Compress-Archive Fast\* Crystalis-Fast-win-x64.zip
+          Get-FileHash Crystalis.exe,Crystalis-Fast-win-x64.zip | ForEach-Object {
+            "$($_.Hash.ToLowerInvariant())  $(Split-Path $_.Path -Leaf)"
+          } | Set-Content SHA256SUMS.txt -Encoding ascii
+      - name: Create draft for review
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" Crystalis.exe Crystalis-Fast-win-x64.zip SHA256SUMS.txt --verify-tag --draft --generate-notes --title "Crystalis $env:GITHUB_REF_NAME · Windows x64"

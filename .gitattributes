@@ -1,1 +1,1 @@
-*.xaml linguist-detectable=true
+*.xaml linguist-language=XML linguist-detectable linguist-generated=false
