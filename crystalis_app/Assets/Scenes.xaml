@@ -1,0 +1,89 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DrawingImage x:Key="Scene.sakura">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#65374F" Geometry="M10 94Q47 92 79 91Q107 82 139 88Q165 92 230 94Q109 100 10 94"/>
+                <GeometryDrawing Brush="#AC536D" Geometry="M133 50A30 30 0 1 0 193 50A30 30 0 1 0 133 50"/>
+                <GeometryDrawing Brush="#9E4465" Geometry="M50 55Q42 47 55 44Q51 36 76 34Q90 17 114 24Q148 14 156 37Q180 34 176 46Q195 55 172 59L158 56Q147 62 137 53L113 48Q105 55 89 52Q81 64 67 57Q58 62 50 55"/>
+                <GeometryDrawing Brush="#241A2A" Geometry="M84 93Q109 89 113 81Q119 73 108 66L92 58L77 57L62 51L82 54L75 43L88 54L103 57L94 40L104 48L111 59L127 64Q137 58 131 46L118 34L137 44L146 33L141 49L153 47L166 39L158 51L141 56Q139 67 125 72Q132 84 113 90L139 94L110 92L98 95L100 92Z"/>
+                <GeometryDrawing Brush="#C46581" Geometry="M99 91Q129 81 112 66L122 71Q131 83 99 91M119 68Q135 67 139 55Q137 66 119 68"/>
+                <GeometryDrawing Brush="#DF759A" Geometry="M36 49Q40 44 50 43Q48 35 63 35Q68 26 84 29Q92 14 108 19Q116 9 131 18Q146 14 149 26Q165 25 163 35Q185 34 187 44Q173 42 164 48Q157 44 148 46Q147 37 133 40L116 37Q109 47 97 42L87 50L72 47Q66 56 55 52Z"/>
+                <GeometryDrawing Brush="#F494B5" Geometry="M42 44Q47 40 57 39Q54 33 69 33Q74 24 87 28Q89 19 105 20Q104 15 115 14Q117 8 132 12Q142 10 146 18Q159 18 156 26Q173 28 166 35Q154 32 143 36Q137 32 123 34Q114 28 103 37Q93 34 84 42L69 40Q63 45 42 44M164 39Q171 30 181 38Q189 37 190 42L179 41L172 44Z"/>
+                <GeometryDrawing Brush="#FFC1D2" Geometry="M73 31Q77 24 89 26Q95 16 107 19Q103 14 116 13Q119 7 130 10Q140 8 143 15Q154 14 153 21L139 19L129 23L118 21Q113 27 101 24L93 29Z M44 43Q49 37 58 38Q59 31 73 34L81 36L66 38L58 42Z M139 29Q146 23 156 27L166 32L153 31Z"/>
+                <GeometryDrawing Brush="#FFB1CA" Geometry="M23 61Q24 55 30 57Q29 61 23 61M48 68Q55 68 54 72Q49 73 48 68M87 75Q92 69 94 72Q93 76 87 75M183 68Q183 64 190 63Q188 68 183 68M201 48Q206 44 209 48L201 48M194 82Q198 78 202 81L194 82M63 83Q68 79 72 82L63 83M29 38L35 34L34 38Z M155 66Q160 68 158 71Q153 69 155 66M105 31L109 28L111 30Z M73 48L79 45L78 48Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.current">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#344F84" Geometry="M24 89L73 53L94 64L130 20L163 62L179 53L219 89Z"/>
+                <GeometryDrawing Brush="#739BE6" Geometry="M39 83L73 53L67 68L79 65L89 71L130 20L123 50L135 45L149 63L132 59L98 88ZM159 77L179 53L197 73L179 62Z"/>
+                <GeometryDrawing Brush="#C0DFFF" Geometry="M108 47L130 20L145 39L131 32L122 42L124 36Z M70 18L72 26L80 28L72 30L70 38L68 30L60 28L68 26ZM175 23L177 28L182 30L177 31L175 37L173 31L168 30L173 28Z"/>
+                <GeometryDrawing Brush="#1C3052" Geometry="M15 91L88 76L112 83L150 69L222 91Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.modern">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#53555E" Geometry="M58 85L97 19H127L88 85ZM123 85L151 38L178 85Z"/>
+                <GeometryDrawing Brush="#E0E1E7" Geometry="M97 19L137 85H106L82 45ZM152 39L179 85H166L145 50Z"/>
+                <GeometryDrawing Brush="#898D98" Geometry="M114 47L137 85H106Z"/>
+                <GeometryDrawing Brush="#FF787E" Geometry="M149 23A9 9 0 1 0 167 23A9 9 0 1 0 149 23"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.molten">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#723934" Geometry="M72 61A49 49 0 0 1 170 61L168 74H74Z"/>
+                <GeometryDrawing Brush="#BB4A2A" Geometry="M28 90L75 63L102 35L134 36L161 65L217 90Z"/>
+                <GeometryDrawing Brush="#46272A" Geometry="M21 90L78 60L100 36L111 46L125 39L134 36L161 66L223 90Z"/>
+                <GeometryDrawing Brush="#FF8640" Geometry="M52 81L86 60L101 34L134 35L155 62L137 49L130 40L123 47L128 57L119 68L139 85L113 70L119 56L113 47L112 40L100 48L90 63Z M107 26L96 10L110 22ZM125 26L132 12L130 24ZM142 31L152 24L149 29Z"/>
+                <GeometryDrawing Brush="#FFCE78" Geometry="M100 35L113 31L134 35L111 38ZM116 26L112 8L119 16Z M120 69L128 77L119 73Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.pine">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#84C59C" Geometry="M89 46A32 32 0 1 0 153 46A32 32 0 1 0 89 46"/>
+                <GeometryDrawing Brush="#367A60" Geometry="M12 91L62 55L110 70L156 41L226 91Z"/>
+                <GeometryDrawing Brush="#205443" Geometry="M82 36l-8.8 22l6 -2 -12 15.400000000000002 8 -3 -15 22.6h43.6l-15 -22.6 8 3 -12 -15.400000000000002 6 2Z"/>
+                <GeometryDrawing Brush="#205443" Geometry="M152 26l-10.4 26l6 -2 -12 18.200000000000003 8 -3 -15 25.8h46.8l-15 -25.8 8 3 -12 -18.200000000000003 6 2Z"/>
+                <GeometryDrawing Brush="#0A211E" Geometry="M57 45l-7.36 18.400000000000002l6 -2 -12 12.88 8 -3 -15 19.72h40.72l-15 -19.72 8 3 -12 -12.88 6 2Z"/>
+                <GeometryDrawing Brush="#10302A" Geometry="M106 11l-12.8 32l6 -2 -12 22.400000000000002 8 -3 -15 30.6h51.6l-15 -30.6 8 3 -12 -22.400000000000002 6 2Z"/>
+                <GeometryDrawing Brush="#0C2824" Geometry="M172 36l-8.8 22l6 -2 -12 15.400000000000002 8 -3 -15 22.6h43.6l-15 -22.6 8 3 -12 -15.400000000000002 6 2Z"/>
+                <GeometryDrawing Brush="#174337" Geometry="M132 41l-8 20l6 -2 -12 14.000000000000002 8 -3 -15 21h42l-15 -21 8 3 -12 -14.000000000000002 6 2Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.violet">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#7357B9" Geometry="M47 85L84 49L98 78L135 59L168 44L199 86Z"/>
+                <GeometryDrawing Brush="#CEB2FF" Geometry="M130 11A36 36 0 1 0 156 61A32 32 0 0 1 130 11Z M151 18L154 28L164 31L154 34L151 44L148 34L138 31L148 28ZM65 27L67 33L73 35L67 37L65 43L63 37L57 35L63 33Z"/>
+                <GeometryDrawing Brush="#A587E9" Geometry="M19 86Q73 66 116 78T220 84L173 93L62 92Z"/>
+                <GeometryDrawing Brush="#493878" Geometry="M29 91Q57 79 119 86T217 89L151 95Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+    <DrawingImage x:Key="Scene.ocean">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0 0H240V104H0Z"/>
+                <GeometryDrawing Brush="#21729C" Geometry="M16 83C86 88 101 5 157 21Q181 26 186 48C133 14 119 90 221 80Q146 101 83 89Z"/>
+                <GeometryDrawing Brush="#4AC1D8" Geometry="M18 82C90 82 87 13 153 21Q183 24 186 48C151 19 121 38 113 62Q102 89 53 84Q109 74 115 39Q64 85 18 82"/>
+                <GeometryDrawing Brush="#C0F5FF" Geometry="M86 47Q119 2 162 21Q179 26 186 48Q167 28 149 36Q138 24 122 34Q121 27 86 47M151 57Q163 49 168 55L151 57M186 31Q196 26 199 34Z"/>
+                <GeometryDrawing Brush="#338EBA" Geometry="M97 86Q133 59 158 76T219 81Q173 106 146 88T97 86"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

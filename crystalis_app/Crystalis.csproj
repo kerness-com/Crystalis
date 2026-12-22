@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <ApplicationIcon>Assets/crystalis.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Remove="Assets/Scenes.xaml" />
+    <InternalsVisibleTo Include="Crystalis.Tests" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <PlatformTarget>x64</PlatformTarget>
+    <RustCompiler Condition="'$(RustCompiler)' == '' and Exists('$(LOCALAPPDATA)\Crystalis\rust\bin\rustc.exe')">$(LOCALAPPDATA)\Crystalis\rust\bin\rustc.exe</RustCompiler>
+    <RustCompiler Condition="'$(RustCompiler)' == ''">rustc</RustCompiler>
+    <Snapshot>$(BaseIntermediateOutputPath)$(Configuration)\crystalis_snapshot.dll</Snapshot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(Snapshot)" Link="crystalis_snapshot.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+  </ItemGroup>
+  <Target Name="BuildSnapshot" BeforeTargets="PrepareForBuild" Inputs="../native/snapshot.rs;../native/metrics.rs;$(MSBuildProjectFullPath)" Outputs="$(Snapshot)">
+    <MakeDir Directories="$(BaseIntermediateOutputPath)$(Configuration)" />
+    <Exec Command="&quot;$(RustCompiler)&quot; ../native/snapshot.rs --target x86_64-pc-windows-msvc --edition=2021 --crate-type cdylib -C panic=abort -C linker=rust-lld -C link-arg=/NOENTRY -C link-arg=/NODEFAULTLIB -O -o &quot;$(Snapshot)&quot;" />
+  </Target>
+</Project>
+
+
+
+

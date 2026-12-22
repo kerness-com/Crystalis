@@ -1,0 +1,40 @@
+using Crystalis.Applications;
+
+namespace Crystalis.Tests;
+
+internal static partial class Program
+{
+    private static void Applications()
+    {
+        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Fixture");
+        var sample = new InstalledApp("unknown", "Fixture", "Test", "", path, "", null, null, PackageKind.Unverified);
+        Check(!Removal.Run(sample).GetAwaiter().GetResult().Removed && !Msi.Matches("unknown", "Fixture", "Test"),
+            "Unverified applications and invalid MSI codes refused");
+        Check(!Inventory.IsApplication("Shared Runtime") && Inventory.LocalPath(@"\\host\dir") == ""
+            && Inventory.LocalPath(@"C:\x\..\y") == "", "Dependencies and unsafe paths excluded");
+        Check(Msi.UniqueRoot(sample, [sample]) && !Msi.UniqueRoot(sample, [sample, sample with { Id = "shared" }])
+            && !Msi.UniqueRoot(sample with { Location = Environment.SystemDirectory }, []), "Unique vs shared and system paths");
+        var catalog = Inventory.Load(default).GetAwaiter().GetResult();
+        Console.WriteLine(string.Join(", ", catalog.Apps.GroupBy(a => a.Kind).Select(g => $"{g.Key} {g.Count()}")));
+        foreach (var issue in catalog.Issues) Console.WriteLine(issue);
+        Check(catalog.Apps.Length > 0 && catalog.Apps.All(a => a.CanRemove && Inventory.IsApplication(a.Name)),
+            "Windows inventory (read only)");
+        Check(catalog.Apps.All(a => !a.Id.StartsWith("Microsoft.MicrosoftStickyNotes_", StringComparison.OrdinalIgnoreCase)
+            && !a.Id.StartsWith("microsoft.windowscommunicationsapps_", StringComparison.OrdinalIgnoreCase)),
+            "Exclude Windows notes and calendar packages");
+        Check(DesktopPackage.Identify("-bad", true, "x") == null &&
+            DesktopPackage.Identify("Test", true, @"C:\Windows\System32\cmd.exe /c abc") == null &&
+            DesktopPackage.Identify("Test", false, @"\\server\share\uninstall.exe") == null,
+            "Reject shell, remote and invalid desktop registrations");
+        foreach (var desktop in catalog.Apps.Select(a => a.Desktop).OfType<DesktopPackage>())
+        {
+            var info = desktop.StartInfo();
+            if (info.UseShellExecute || !info.ArgumentList.SequenceEqual(new[] { "uninstall", "--product-code", desktop.Code,
+                "--scope", desktop.Scope, "--exact", "--interactive", "--disable-interactivity" }))
+                throw new Exception("WinGet arguments");
+        }
+        Check(true, "Registered desktop removal plans use scoped product codes");
+        if (Environment.GetEnvironmentVariable("CRYSTALIS_PREVIEWS") is string dir)
+            File.WriteAllLines(Path.Combine(dir, "desktop-codes.txt"), catalog.Apps.Where(a => a.Desktop != null).Select(a => a.Desktop!.Code));
+    }
+}
