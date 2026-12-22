@@ -7,7 +7,7 @@ namespace Crystalis.UI;
 public enum Symbol
 {
     None, Down, Right, Check, Partial, Minimize, Maximize, Restore, Close,
-    Search, Refresh, Warning, Error, Info, Adjust
+    Search, Refresh, Warning, Error, Info
 }
 
 public sealed class VectorIcon : Control
@@ -15,7 +15,6 @@ public sealed class VectorIcon : Control
     // SVG paths share a 20 x 20 viewBox, including space for rounded strokes.
     private static readonly Dictionary<Symbol, Geometry> Paths = new()
     {
-        [Symbol.Adjust] = Geometry.Parse("M2 6 H5 M10 6 H18 M5 6 A2.5 2.5 0 1 1 10 6 A2.5 2.5 0 1 1 5 6 M2 14 H10 M15 14 H18 M10 14 A2.5 2.5 0 1 1 15 14 A2.5 2.5 0 1 1 10 14"),
         [Symbol.Down] = Geometry.Parse("M4 7 L10 13 16 7"),
         [Symbol.Right] = Geometry.Parse("M7 4 L13 10 7 16"),
         [Symbol.Check] = Geometry.Parse("M3 10 L8 15 17 5"),

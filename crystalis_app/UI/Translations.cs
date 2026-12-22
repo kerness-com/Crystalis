@@ -4,6 +4,8 @@ internal static class Translations
 {
     // Columns follow the language order in Settings after Russian and English.
     private static readonly Dictionary<string, string[]> Rows = """
+Recommended|Recomendado|Empfohlen|Recommandé|Recomendado|建议尺寸
+Fullscreen|Pantalla completa|Vollbild|Plein écran|Ecrã inteiro|全屏
 My background|Mi fondo|Mein Hintergrund|Mon fond|O meu fundo|自定义背景
 Click + to choose a photo in File Explorer|Pulsa + para elegir una foto|Mit + ein Foto im Explorer wählen|Cliquez sur + pour choisir une photo|Clique em + para escolher uma foto|点击 + 在文件资源管理器中选择照片
 Replace photo|Cambiar foto|Foto ersetzen|Changer la photo|Trocar foto|更换照片

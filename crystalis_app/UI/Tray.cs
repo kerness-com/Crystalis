@@ -112,7 +112,8 @@ public partial class MainWindow
     {
         if (widget != null) { widget.Close(); return; }
         widget = new MiniMonitor();
-        widget.Closed += (_,_) => { widget = null; UpdatePolling(); };
+        widget.Closed += (_,_) => { widget = null; WidgetSwitch.IsChecked = false; UpdatePolling(); };
+        WidgetSwitch.IsChecked = true;
         widget.Show();
         UpdatePolling();
     }

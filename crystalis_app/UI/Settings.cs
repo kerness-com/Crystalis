@@ -62,8 +62,11 @@ public partial class MainWindow
         Languages.Content = LanguageLabel(language.Code,language.Name,true);
         TraySwitch.Content = T("Minimize and close to tray","Сворачивать и закрывать в трей");
         TraySwitch.IsChecked = ToTray;
+        WidgetSwitch.Content = T("Mini monitor","Мини-виджет");
+        WidgetSwitch.IsChecked = widget != null;
+        FullscreenLabel.Text = T("Fullscreen", "Полный экран");
+        PhotoSize.Text = T("Recommended", "Рекомендуем") + " 2560 × 1440 px   ·   PNG, JPG, BMP";
         LookTitle.Text = T("Appearance","Оформление");
-        MotionSwitch.Content = T("Animations","Анимации");
         ProtectionTitle.Text = T("Protected processes","Защищённые процессы");
         ProtectionHint.Text = T("Right-click a process to protect it.","Нажмите правой кнопкой на процесс, чтобы защитить его.");
         ProtectedItems.Children.Clear();
@@ -117,11 +120,7 @@ public partial class MainWindow
         Persist("tray",ToTray ? "1" : "0");
     }
 
-    private void SetMotion(object sender, RoutedEventArgs e)
-    {
-        AnimateScene.IsChecked = MotionSwitch.IsChecked;
-        MotionChanged(sender,e);
-    }
+    private void SwitchWidget(object sender, RoutedEventArgs e) => ToggleWidget();
 
     private void SelectSwatch(object sender, RoutedEventArgs e)
     {

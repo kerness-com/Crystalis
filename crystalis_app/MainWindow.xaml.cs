@@ -40,6 +40,10 @@ public partial class MainWindow : Window
         typeof(double), typeof(MainWindow), new PropertyMetadata(210d));
     public double CardWidth { get => (double)GetValue(CardWidthProperty); set => SetValue(CardWidthProperty, value); }
 
+    public static readonly DependencyProperty CardHeightProperty = DependencyProperty.Register(nameof(CardHeight),
+        typeof(double), typeof(MainWindow), new PropertyMetadata(196d));
+    public double CardHeight { get => (double)GetValue(CardHeightProperty); set => SetValue(CardHeightProperty,value); }
+
     public MainWindow()
     {
         // The first Windows snapshot is independent of WPF layout.
@@ -57,7 +61,7 @@ public partial class MainWindow : Window
             UpdatePolling();
             RefreshMotion();
         };
-        AppScroll.ScrollChanged += (_, e) => { if (e.ViewportWidthChange != 0) SizeControls(); };
+        AppScroll.ScrollChanged += (_, e) => { if (e.ViewportWidthChange != 0 || e.ViewportHeightChange != 0) SizeControls(); };
         StateChanged += (_, _) =>
         {
             UpdatePolling();
@@ -122,6 +126,10 @@ public partial class MainWindow : Window
     {
         SearchBox.Width = Math.Clamp(ActualWidth * .25, 190, 330);
         double width = Math.Max(200, AppScroll.ViewportWidth);
+        // Fill the first viewport with whole rows instead of cutting through the last card.
+        const double minimumCardHeight = 172;
+        double height = Math.Max(minimumCardHeight, AppScroll.ViewportHeight);
+        CardHeight = Math.Floor(height / Math.Max(1, Math.Floor(height / minimumCardHeight)));
         CardWidth = Math.Floor(width / Math.Max(1, Math.Floor(width / 195)));
     }
 
@@ -179,16 +187,17 @@ public partial class MainWindow : Window
         Apps.Content = T("Apps", "Приложения");
         Tagline.Text = T("PROCESS MANAGER", "ДИСПЕТЧЕР ПРОЦЕССОВ");
         Theme.Content = ThemeName(Preferences.Theme);
-        SettingsCaption.Text = T("Settings", "Настройки");
+        SettingsTab.Content = T("Settings", "Настройки");
         Workspace.Visibility = Footer.Visibility = Show(page != 2);
         SettingsPage.Visibility = Show(page == 2);
+        ActiveTab.Visibility = Show(page != 2);
+        SettingsTab.SetResourceReference(BackgroundProperty, page == 2 ? "Accent" : "Base");
         if (page == 2) SettingsLabels();
         Heading.Text = page switch { 1 => T("Applications", "Приложения"), _ => (string)Processes.Content };
         foreach (var b in new[] { Processes, Apps, SettingsTab })
         {
             bool active = b.Tag.ToString() == page.ToString();
             b.SetResourceReference(ForegroundProperty, active ? "Ink" : "Muted");
-
         }
         Refresh.ToolTip = T("Refresh (F5)", "Обновить (F5)");
         Hint.Text = page == 0 ? T("Search by name or PID", "Поиск по имени или PID") : T("Search", "Поиск");
@@ -289,7 +298,7 @@ public partial class MainWindow : Window
         if (page == 0 || catalog != null) Render();
         double from = TabIndicator.X;
         TabIndicator.BeginAnimation(TranslateTransform.XProperty,null);
-        TabIndicator.X = Processes.Width * page;
+        if (page != 2) TabIndicator.X = Processes.Width * page;
         if (Motion && SystemParameters.ClientAreaAnimation)
         {
             TabIndicator.BeginAnimation(TranslateTransform.XProperty,

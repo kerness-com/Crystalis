@@ -30,24 +30,19 @@
                         <TextBlock x:Name="Tagline" FontSize="10" Foreground="{DynamicResource Muted}" FontWeight="SemiBold"/>
                     </StackPanel>
                 </StackPanel>
-                <Border HorizontalAlignment="Center" Margin="0,0,65,0" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                <Border HorizontalAlignment="Center" Margin="0,0,160,0" BorderBrush="{DynamicResource Border}" BorderThickness="1" Background="{DynamicResource Base}" CornerRadius="12" Padding="3" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
                     <Grid>
-                        <Border Width="116" CornerRadius="9" Background="{DynamicResource Accent}" HorizontalAlignment="Left" IsHitTestVisible="False">
+                        <Border Name="ActiveTab" Width="116" CornerRadius="9" Background="{DynamicResource Accent}" HorizontalAlignment="Left" IsHitTestVisible="False">
                             <Border.RenderTransform><TranslateTransform x:Name="TabIndicator"/></Border.RenderTransform>
                         </Border>
                         <StackPanel Orientation="Horizontal">
                             <Button Name="Processes" Tag="0" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
                             <Button Name="Apps" Tag="1" Click="Navigate" Width="116" Style="{StaticResource Plain}"/>
-                            <Button Name="SettingsTab" Tag="2" Click="Navigate" Width="116" Padding="5,7" Style="{StaticResource Plain}">
-                                <StackPanel Orientation="Horizontal">
-                                    <ui:VectorIcon Kind="Adjust" Width="16" Height="16" Margin="0,0,6,0"/>
-                                    <TextBlock Name="SettingsCaption"/>
-                                </StackPanel>
-                            </Button>
                         </StackPanel>
                     </Grid>
                 </Border>
                 <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center" Orientation="Horizontal" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Name="SettingsTab" Tag="2" Click="Navigate" Style="{StaticResource Plain}" BorderBrush="{DynamicResource Border}" Margin="0,0,8,0"/>
                     <Button Name="Theme" Style="{StaticResource Plain}" ContentTemplate="{StaticResource DropLabel}" Click="Choose"/>
                     <Border Background="{DynamicResource Border}" Width="1" Height="20" Margin="6,0"/>
                     <Button Style="{StaticResource Glyph}" Click="Minimize"><ui:VectorIcon Kind="Minimize" Width="16" Height="16"/></Button>
@@ -159,7 +154,7 @@
                     <ItemsControl Name="Tiles">
                         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                         <ItemsControl.ItemTemplate><DataTemplate>
-                            <Grid Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType=Window}}" Height="196">
+                            <Grid Width="{Binding CardWidth, RelativeSource={RelativeSource AncestorType=Window}}" Height="{Binding CardHeight, RelativeSource={RelativeSource AncestorType=Window}}">
                                 <Button Click="Toggle" ToolTip="{Binding Tip}" Margin="5" AutomationProperties.Name="{Binding Title}">
                                     <Button.Style>
                                         <Style TargetType="Button" BasedOn="{StaticResource Row}">
@@ -173,15 +168,15 @@
                                             </Style.Triggers>
                                         </Style>
                                     </Button.Style>
-                                    <Grid Margin="12,10,12,11">
-                                        <Grid.RowDefinitions><RowDefinition Height="74"/><RowDefinition Height="44"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid Margin="12,7" VerticalAlignment="Center">
+                                        <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="43"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <TextBlock Text="{Binding Initial}" Foreground="{DynamicResource Accent}" HorizontalAlignment="Center" FontSize="36" FontWeight="Bold">
                                             <TextBlock.Style><Style TargetType="TextBlock">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                                 <Style.Triggers><DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                                             </Style></TextBlock.Style>
                                         </TextBlock>
-                                        <Image Source="{Binding Icon}" Width="62" Height="62" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                        <Image Source="{Binding Icon}" Width="54" Height="54" RenderOptions.BitmapScalingMode="HighQuality"/>
                                         <ContentControl ContentTemplate="{StaticResource Check}" Content="{Binding}" VerticalAlignment="Top" HorizontalAlignment="Right"/>
                                         <TextBlock Grid.Row="1" Text="{Binding Title}" TextAlignment="Center" TextWrapping="Wrap" MaxHeight="39" VerticalAlignment="Top" Margin="0,3,0,0"/>
                                         <Grid Grid.Row="2">
@@ -221,44 +216,49 @@
                 </Style>
             </ScrollViewer.Resources>
             <Grid Margin="26,22,26,12" MaxWidth="1120">
-                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
                 <TextBlock x:Name="SettingsTitle" Grid.ColumnSpan="3" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,18"/>
-                <StackPanel Grid.Row="1">
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Grid.Row="1" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="GeneralTitle" Style="{StaticResource SectionTitle}"/>
                             <Button Name="Languages" HorizontalContentAlignment="Left" Click="ChooseLanguage" Margin="0,0,0,10"/>
                             <CheckBox Name="TraySwitch" Style="{StaticResource MotionSwitch}" Click="TrayChanged"/>
+                            <CheckBox Name="WidgetSwitch" Style="{StaticResource MotionSwitch}" Click="SwitchWidget" Margin="0,6,0,0"/>
+                            <Border Height="1" Background="{DynamicResource Border}" Margin="0,12"/>
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="F11" FontWeight="SemiBold" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Name="FullscreenLabel" Foreground="{DynamicResource Muted}"/>
+                            </DockPanel>
                         </StackPanel>
                     </Border>
+                <Grid Grid.Row="2">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
                     <Border Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="LookTitle" Style="{StaticResource SectionTitle}"/>
-                            <CheckBox Name="MotionSwitch" Style="{StaticResource MotionSwitch}" Click="SetMotion"
-                                      IsChecked="{Binding IsChecked, ElementName=AnimateScene, Mode=TwoWay}"/>
+                            <CheckBox Name="MotionSwitch" Style="{StaticResource MotionSwitch}" Click="MotionChanged"/>
                             <DockPanel Margin="0,16,0,2">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Text, ElementName=LightValue}" Foreground="{DynamicResource Accent}"/>
-                                <TextBlock Text="{Binding Text, ElementName=LightLabel}"/>
+                                <TextBlock DockPanel.Dock="Right" Name="LightValue" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Name="LightLabel"/>
                             </DockPanel>
-                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="100" Value="{Binding Value, ElementName=Light, Mode=TwoWay}"/>
+                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="100" Name="Light" ValueChanged="AppearanceChanged" AutomationProperties.LabeledBy="{Binding ElementName=LightLabel}"/>
                             <DockPanel Margin="0,14,0,2">
-                                <TextBlock DockPanel.Dock="Right" Text="{Binding Text, ElementName=GlassValue}" Foreground="{DynamicResource Accent}"/>
-                                <TextBlock Text="{Binding Text, ElementName=GlassLabel}"/>
+                                <TextBlock DockPanel.Dock="Right" Name="GlassValue" Foreground="{DynamicResource Accent}"/>
+                                <TextBlock Name="GlassLabel"/>
                             </DockPanel>
-                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="55" Value="{Binding Value, ElementName=Transparency, Mode=TwoWay}"/>
+                            <Slider Style="{StaticResource AppearanceSlider}" Maximum="55" Name="Transparency" ValueChanged="AppearanceChanged" AutomationProperties.LabeledBy="{Binding ElementName=GlassLabel}"/>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Grid.Row="1" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="ProtectionTitle" Style="{StaticResource SectionTitle}"/>
                             <TextBlock Name="ProtectionHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
                             <StackPanel Name="ProtectedItems"/>
                         </StackPanel>
                     </Border>
-                </StackPanel>
-                <StackPanel Grid.Row="1" Grid.Column="2">
-                    <Border Style="{StaticResource SettingsCard}">
+                </Grid>
+                    <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <DockPanel>
                                 <Button Name="RemovePhoto" Click="ClearPhoto" DockPanel.Dock="Right" Style="{StaticResource Glyph}" VerticalAlignment="Top">
@@ -275,14 +275,14 @@
                                             <Path Data="M12 2 V22 M2 12 H22" StrokeThickness="2.2" Stroke="{DynamicResource Accent}" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Width="24" Height="24"/>
                                         </Border>
                                         <TextBlock Name="PhotoHint" TextWrapping="Wrap" TextAlignment="Center" Margin="0,11,0,0"/>
-                                        <TextBlock Text="PNG   ·   JPG   ·   BMP" FontSize="12" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                                        <TextBlock Name="PhotoSize" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
                                     </StackPanel>
                                     <TextBlock Name="ReplacePhoto" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="10" Background="#C008101B" Foreground="White" Padding="12,5"/>
                                 </Grid>
                             </Button>
                         </StackPanel>
                     </Border>
-                    <Border Style="{StaticResource SettingsCard}">
+                    <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <DockPanel>
                                 <Button Name="MatchPhoto" Style="{StaticResource Plain}" DockPanel.Dock="Right" VerticalAlignment="Top" Click="MatchPalette"/>
@@ -310,10 +310,10 @@
                             <Button Name="ApplyCustom" Background="{DynamicResource Accent}" Foreground="{DynamicResource Ink}" Margin="0,16,0,0" Click="ApplyPalette"/>
                         </StackPanel>
                     </Border>
-                </StackPanel>
             </Grid>
         </ScrollViewer>
-        <DockPanel Name="Footer" Grid.Row="3" Height="90" Margin="26,0">
+        <Border Name="Footer" Grid.Row="3" Margin="0,12,0,0" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Background="{DynamicResource Panel}">
+        <DockPanel Height="78" Margin="26,0">
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                 <Button Name="All" Style="{StaticResource Plain}" Click="ToggleAll"/>
                 <Button Name="ActionButton" Style="{StaticResource Action}" Margin="14,0,0,0" Padding="20,13" MinWidth="158" Click="Act"/>
@@ -327,6 +327,7 @@
                 <TextBlock Name="Summary" Style="{StaticResource Note}" Margin="0,3,0,0"/>
             </StackPanel>
         </DockPanel>
+        </Border>
         <Border x:Name="Notice" Grid.Row="2" Visibility="Collapsed" Margin="24,9,24,0"
                 BorderThickness="3,0,0,0" CornerRadius="9" Background="{DynamicResource Panel}" Padding="14,7">
             <DockPanel>
@@ -350,31 +351,13 @@
                 </StackPanel>
             </Border>
         </Popup>
-        <Popup Name="Picker" Closed="SaveAppearance" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
+        <Popup Name="Picker" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Fade">
             <Border x:Name="AppearancePane" CornerRadius="14" Width="296" Background="{DynamicResource Panel}"
                     BorderThickness="1" BorderBrush="{DynamicResource Border}" Margin="0,5" Padding="8"
                     TextElement.Foreground="{DynamicResource Text}" TextElement.FontSize="14">
                 <StackPanel>
                     <TextBlock x:Name="ThemeLabel" Style="{StaticResource Label}" Margin="11,6,0,6"/>
                     <StackPanel Name="Options"/>
-                    <Border Margin="0,8,0,0" CornerRadius="10" Background="{DynamicResource Base}" Padding="14,8,14,5">
-                        <StackPanel>
-                            <CheckBox Name="AnimateScene" Style="{StaticResource MotionSwitch}" Click="MotionChanged"/>
-                            <Border Height="1" Margin="0,7,0,10" Background="{DynamicResource Border}"/>
-                            <DockPanel>
-                                <TextBlock Name="LightValue" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
-                                <TextBlock Name="LightLabel"/>
-                            </DockPanel>
-                            <Slider Name="Light" Maximum="100" Style="{StaticResource AppearanceSlider}"
-                                    AutomationProperties.LabeledBy="{Binding ElementName=LightLabel}" ValueChanged="AppearanceChanged"/>
-                            <DockPanel>
-                                <TextBlock Name="GlassValue" DockPanel.Dock="Right" Foreground="{DynamicResource Accent}" FontWeight="SemiBold"/>
-                                <TextBlock Name="GlassLabel"/>
-                            </DockPanel>
-                            <Slider Name="Transparency" Maximum="55" Style="{StaticResource AppearanceSlider}"
-                                    AutomationProperties.LabeledBy="{Binding ElementName=GlassLabel}" ValueChanged="AppearanceChanged"/>
-                        </StackPanel>
-                    </Border>
                 </StackPanel>
             </Border>
         </Popup>

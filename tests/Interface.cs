@@ -89,7 +89,18 @@ internal static partial class Program
         var red = Descendants(window.Channels).OfType<TextBox>().First();
         red.Text = "255";
         Check(window.AccentHex.Text.StartsWith("#FF"), "Edit RGB channel");
-        Wait(() => window.TabIndicator.X == window.Processes.Width * 2);
+        Click(window.Theme);
+        Wait(() => window.AppearancePane.ActualWidth > 0);
+        bool cleanMenu = !Descendants(window.AppearancePane).OfType<Slider>().Any();
+        window.Picker.IsOpen = false;
+        var isolated = window.SettingsTab.Parent != window.Processes.Parent &&
+            !Descendants(window.SettingsTab).OfType<VectorIcon>().Any();
+        var guidance = Descendants(window.SettingsPage).OfType<TextBlock>().Any(t => t.Text.Contains("2560"));
+        double LeftY(FrameworkElement element) => element.TranslatePoint(new Point(),window).Y;
+        bool aligned = Math.Abs(LeftY(window.LookTitle)-LeftY(window.PaletteTitle)) < 1;
+        Console.WriteLine($"Separate settings {isolated}, photo size {guidance}, grid {aligned}, presets only {cleanMenu}");
+        Check(isolated && cleanMenu && guidance && aligned,"Settings navigation, grid, photo guidance and quick menu");
+        WaitForAnimation();
         Capture(window,"settings");
         var originalWidth = window.Width;
         var originalHeight = window.Height;
@@ -111,7 +122,7 @@ internal static partial class Program
                 "Compact photo preview and RGB fields");
             var slider = Descendants(window.SettingsPage).OfType<Slider>().First();
             slider.Value = 74;
-            Check(window.Light.Value == 74 && Preferences.Brightness == 74, "Settings and quick controls stay in sync");
+            Check(window.Light.Value == 74 && Preferences.Brightness == 74, "Settings slider changes background brightness");
             slider.Value = 100;
             Capture(window,"settings-compact");
         }
@@ -123,8 +134,6 @@ internal static partial class Program
         window.Width = originalWidth;
         window.Height = originalHeight;
         Click(window.Processes);
-        if (SystemParameters.ClientAreaAnimation)
-            Check(window.TabIndicator.HasAnimatedProperties,"Animated navigation indicator");
         Wait(() => window.TabIndicator.X == 0);
         Preferences.Russian = false;
         Click(window.SettingsTab);
@@ -293,8 +302,7 @@ internal static partial class Program
         Wait(() => window.AppearancePane.ActualWidth > 0);
         WaitForAnimation();
         CaptureElement(window.AppearancePane, "appearance");
-        Check(Descendants(window.AppearancePane).OfType<System.Windows.Controls.Primitives.Track>()
-            .Count(t => t.ActualWidth > 200 && t.Thumb.ActualWidth >= 16) == 2, "Full width sliders");
+        Check(!Descendants(window.AppearancePane).OfType<Slider>().Any(),"Sliders appear only in Settings");
         window.Picker.IsOpen = false;
         Preferences.Russian = true;
         Click(window.Theme);
@@ -405,6 +413,8 @@ internal static partial class Program
         window.Height = 810;
         Themes.Apply("current");
         Click(window.Apps);
+        if (SystemParameters.ClientAreaAnimation)
+            Check(window.TabIndicator.HasAnimatedProperties,"Animated navigation indicator");
         Wait(() => window.Tiles.Items.Count > 0 && window.RefreshIcon.Kind == Symbol.Refresh);
         WaitForAnimation();
         foreach (var key in Themes.All.Keys)
@@ -422,6 +432,8 @@ internal static partial class Program
         window.Theme.Content = Themes.All["current"].Title;
         Capture(window, "apps");
         var originalTiles = window.Tiles.ItemsSource;
+        Check(window.AppScroll.ViewportHeight / window.CardHeight >= 3 && window.AppScroll.ViewportHeight % window.CardHeight < 10 &&
+            window.Footer is Border { BorderBrush: not null }, "Whole application rows above separated footer");
         Click(window.Processes);
         VerifyIcons(window);
         Click(window.Apps);

@@ -15,7 +15,7 @@ public partial class MainWindow
     {
         Light.Value = Brightness;
         Transparency.Value = Preferences.Transparency;
-        AnimateScene.IsChecked = Motion;
+        MotionSwitch.IsChecked = Motion;
         appearanceReady = true;
         Dimmer.Opacity = 1 - Light.Value / 100;
     }
@@ -23,7 +23,7 @@ public partial class MainWindow
     private void UpdateAppearanceLabels()
     {
         ThemeLabel.Text = T("COLOR THEME", "ЦВЕТОВАЯ ТЕМА");
-        AnimateScene.Content = T("Animations", "Анимации");
+        MotionSwitch.Content = T("Animations", "Анимации");
         LightLabel.Text = T("Brightness", "Яркость фона");
         LightValue.Text = $"{Brightness}%";
         GlassLabel.Text = T("Panel transparency", "Прозрачность панелей");
@@ -45,7 +45,7 @@ public partial class MainWindow
 
     private void MotionChanged(object sender, RoutedEventArgs e)
     {
-        Motion = AnimateScene.IsChecked == true;
+        Motion = MotionSwitch.IsChecked == true;
         appearanceDirty = true;
         RefreshMotion();
     }
