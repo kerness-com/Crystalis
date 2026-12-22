@@ -30,6 +30,14 @@ internal static partial class Program
             var audit = RemovalAudit.Inspect(probe);
             Check(audit != null && audit.Contains(cache.FullName) && File.ReadAllText(file) == "protected",
                 "Audit reports cache without modifying files");
+            var review = CacheReview.Find(probe).Single();
+            Check(review.Size == 9, "Review exact cache bytes");
+            File.WriteAllText(file, "changed");
+            try { review.Remove(); throw new Exception("Stale cache accepted"); }
+            catch (IOException) { Check(File.Exists(file), "Changed cache preserved"); }
+            CacheReview.Find(probe).Single().Remove();
+            Check(!Directory.Exists(cache.FullName), "Delete reviewed test cache only");
+            cache.Create();
             Check(RemovalAudit.Paths(probe with { Kind = PackageKind.Store, Family = "Demo_123" })
                 .Any(p => p.EndsWith(@"Packages\Demo_123\LocalCache")), "Audit Store family cache");
             Check(!RemovalAudit.Paths(probe with { Name = @"..\Other" }).Any(p => p.Contains("..")),

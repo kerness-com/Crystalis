@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Controls;
 using Crystalis.Applications;
 using Crystalis.Monitoring;
 using Crystalis.UI;
@@ -86,6 +87,7 @@ public partial class MainWindow
     private async Task<(Level, string)> Uninstall(InstalledApp[] apps)
     {
         var issues = new List<string>();
+        var reviews = new List<CacheReview>();
         int done = 0;
         for (int i = 0; i < apps.Length; i++)
         {
@@ -93,6 +95,8 @@ public partial class MainWindow
             Selection.Text = $"{i + 1} / {apps.Length}   ·   {app.Name}";
             var result = await Task.Run(() => Removal.Run(app));
             if (result.Removed) done++;
+            if (result.Removed && !result.Restart && result.Issue == null && result.Remaining != null)
+                reviews.AddRange(await Task.Run(() => CacheReview.Find(app).ToArray()));
             if (result.Restart) issues.Add(app.Name + T(" — restart required.", " — требуется перезапуск."));
             if (result.Remaining != null)
                 issues.Add(app.Name + T(" — possible leftovers or unchecked paths", " — возможные остатки или непроверенные пути")
@@ -103,6 +107,19 @@ public partial class MainWindow
                 issues.Add($"{app.Name} — {status}\n{result.Issue}");
             }
         }
+        if (reviews.Count > 0 && !exitAfterOperation)
+        {
+            if (!IsVisible) Show();
+            if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+            var selected = ReviewCaches(reviews);
+            foreach (var cache in selected)
+            {
+                try { await Task.Run(cache.Remove); }
+                catch (Exception ex) { issues.Add(cache.Root + " — " + ex.Message); }
+            }
+            if (selected.Length > 0)
+                issues.Insert(0,T("Initial scan before cleanup", "Результаты до очистки"));
+        }
         if (done < apps.Length)
             issues.Add(T("Close running apps and check Windows permissions. If WinGet is unavailable, use Installed apps in Windows Settings.",
                 "Закройте приложения и проверьте права доступа. Если WinGet недоступен, откройте список приложений в параметрах Windows."));
@@ -110,6 +127,62 @@ public partial class MainWindow
         return issues.Count == 0 ? (report.Item1, report.Item2 + T(
             "\nQuick check found no leftovers in the paths checked.",
             "\nБыстрая проверка не нашла остатков по проверенным путям.")) : report;
+    }
+
+    private Window Dialog(string title, int width, int height)
+    {
+        var window = new Window
+        {
+            Owner = this, Title = title, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Width = Math.Min(width, SystemParameters.WorkArea.Width), Height = Math.Min(height, SystemParameters.WorkArea.Height),
+            MinWidth = 410, MinHeight = 340, ShowInTaskbar = false, FontFamily = FontFamily, FontSize = 14
+        };
+        window.SetResourceReference(BackgroundProperty, "Base");
+        window.SetResourceReference(ForegroundProperty, "Text");
+        window.PreviewKeyDown += (_, e) => { if (e.Key == System.Windows.Input.Key.Escape) window.Close(); };
+        return window;
+    }
+
+    private CacheReview[] ReviewCaches(List<CacheReview> reviews)
+    {
+        var window = Dialog(T("Review caches","Проверка кэша"), 680, 490);
+        var panel = new DockPanel { Margin = new Thickness(20) };
+        window.Content = panel;
+        var warning = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new(0,0,0,16),
+            Text = T("Check each path. Other apps may share these files. Deletion is permanent.",
+                "Проверьте пути. Другие программы могут использовать эти файлы. Удаление необратимо.") };
+        DockPanel.SetDock(warning,Dock.Top);
+        panel.Children.Add(warning);
+        var action = T("Delete selected","Удалить выбранное");
+        var remove = new Button { Content = action, Style = (Style)FindResource("Action"), IsEnabled = false };
+        var cancel = new Button { Content = T("Cancel","Отмена"), IsCancel = true, Margin = new(0,0,10,0) };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(remove);
+        DockPanel.SetDock(buttons,Dock.Bottom);
+        panel.Children.Add(buttons);
+        var paths = new StackPanel();
+        panel.Children.Add(new ScrollViewer { Content = paths, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        var selected = new HashSet<CacheReview>();
+        foreach (var cache in reviews.DistinctBy(c => c.Root, StringComparer.OrdinalIgnoreCase))
+        {
+            var check = new CheckBox { Content = new TextBlock { Text = Bytes(cache.Size) + "    " + cache.Root,
+                TextWrapping = TextWrapping.Wrap }, Margin = new(0,8,0,8) };
+            check.SetResourceReference(ForegroundProperty,"Text");
+            check.Click += (_,_) =>
+            {
+                if (check.IsChecked == true) selected.Add(cache); else selected.Remove(cache);
+                remove.IsEnabled = selected.Count > 0;
+                remove.Content = action + "   " + Bytes(selected.Sum(c => c.Size));
+            };
+            paths.Children.Add(check);
+        }
+        remove.Click += (_,_) =>
+        {
+            var confirm = new Confirm(action,warning.Text,string.Join("\n",selected.Select(c => c.Root)),action) { Owner = window };
+            if (confirm.ShowDialog() == true) window.DialogResult = true;
+        };
+        return window.ShowDialog() == true ? selected.ToArray() : [];
     }
 
     private static (Level, string) Report(int done, int total, List<string> issues, string title) =>

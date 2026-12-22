@@ -100,6 +100,36 @@ internal static class VerifiedFile
         });
     }
 
+    internal record FileStamp(uint Volume, ulong Id, long Created, long Written, long Length);
+
+    private static FileStamp Stamp(SafeFileHandle handle)
+    {
+        if (!GetFileInformationByHandle(handle, out var info)) throw new Win32Exception(Marshal.GetLastWin32Error());
+        if ((info.Attributes & (FileAttributes.Directory | FileAttributes.ReparsePoint | FileAttributes.System |
+            FileAttributes.ReadOnly | FileAttributes.Offline)) != 0 || info.Links != 1)
+            throw new IOException("Unsafe cache entry");
+        return new(info.Volume, ((ulong)info.IndexHigh << 32) | info.IndexLow, Ticks(info.Created),
+            Ticks(info.Written), ((long)info.SizeHigh << 32) | info.SizeLow);
+    }
+
+    internal static FileStamp IdentifyFile(string path)
+    {
+        using var handle = Open(path, false);
+        return Stamp(handle);
+    }
+
+    internal static void RemoveFile(string path, FileStamp expected)
+    {
+        InDirectory(Path.GetDirectoryName(path)!, () =>
+        {
+            using var handle = CreateFile(@"\\?\" + path, ReadAttributes | Delete, FileShare.None,
+                0, 3, OpenReparsePoint | BackupSemantics, 0);
+            if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
+            if (Stamp(handle) != expected) throw new IOException("Cache file changed after review");
+            MarkForDeletion(handle);
+        });
+    }
+
     private static void MarkForDeletion(SafeFileHandle file)
     {
         int delete = 1;

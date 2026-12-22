@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <Version>0.2.1</Version>
+    <Version>0.2.2</Version>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net8.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
@@ -28,7 +28,3 @@
     <Exec Command="&quot;$(RustCompiler)&quot; ../native/snapshot.rs --target x86_64-pc-windows-msvc --edition=2021 --crate-type cdylib -C panic=abort -C linker=rust-lld -C link-arg=/NOENTRY -C link-arg=/NODEFAULTLIB -O -o &quot;$(Snapshot)&quot;" />
   </Target>
 </Project>
-
-
-
-

@@ -33,7 +33,9 @@ Open **Processes** and sort by CPU, GPU, or memory. Expand a row to see which ch
 
 Crystalis uses Windows Installer for MSI packages and Windows Appx for Store apps. For other supported desktop apps, WinGet requests a silent uninstall by exact product code and scope. A publisher may still show a dialog, and Windows may ask for permission. If an app isn't listed or its registration can't be verified, try **Settings → Apps → Installed apps**.
 
-The quick check looks at the registered install location, executable when known, and common cache and app data folders. A matching name alone doesn't prove ownership. Crystalis leaves possible matches for review. It only removes an extra MSI installation folder when it can verify that the folder is empty, unchanged, and exclusive to that app. A clean report covers the paths checked, not every file on the drive.
+After a successful uninstall without a pending restart, review eligible user caches by path and size. Nothing is selected initially. Confirming permanently deletes the selected files. Changed caches, links and inaccessible entries are skipped or reported.
+
+The quick check looks at the registered install location, executable when known, and common cache and app data folders. A matching name alone doesn't prove ownership. Crystalis leaves possible matches for review. It only automatically removes an extra MSI installation folder when it can verify that the folder is empty, unchanged, and exclusive to that app. A clean report covers the paths checked, not every file on the drive.
 
 | Shortcut | Action |
 | --- | --- |
