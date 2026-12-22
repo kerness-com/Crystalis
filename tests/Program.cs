@@ -18,6 +18,7 @@ internal static partial class Program
         if (args is ["--profile"]) { Profile(); return; }
         if (args is ["--profile-ui"]) { ProfileUi(); return; }
         if (args is ["--check-window"]) { Interface(); return; }
+        TestUpdates().GetAwaiter().GetResult();
         SettingsRoundTrip();
         DirectorySafety();
         Monitoring();

@@ -10,6 +10,8 @@ namespace Crystalis;
 
 public partial class MainWindow
 {
+    internal static bool NeedsConfirmation(int page, int processCount) => page != 0 || processCount > 1;
+
     private async void Act(object sender, RoutedEventArgs e)
     {
         if (page == 2 || busy || loading != null || !ActionButton.IsEnabled) return;
@@ -34,7 +36,7 @@ public partial class MainWindow
         (Level Level, string Text)? result = null;
         try
         {
-            if (page != 0 || processes.Length > 1)
+            if (NeedsConfirmation(page, processes.Length))
             {
                 var dialog = new Confirm($"{ActionName} ({chosen})?", warning, string.Join("\n\n", targets), ActionName) { Owner = this };
                 if (dialog.ShowDialog() != true) return;

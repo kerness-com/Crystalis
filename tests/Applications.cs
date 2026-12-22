@@ -8,6 +8,8 @@ internal static partial class Program
     {
         string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Fixture");
         var sample = new InstalledApp("unknown", "Fixture", "Test", "", path, "", null, null, PackageKind.Unverified);
+        Check(MainWindow.NeedsConfirmation(0,2) && MainWindow.NeedsConfirmation(1,0) &&
+            !MainWindow.NeedsConfirmation(0,1), "Bulk process and uninstall confirmation policy");
         var small = sample with { Size = 3, Installed = new DateTime(2025, 2, 1) };
         var large = sample with { Size = 10, Installed = new DateTime(2024, 5, 1) };
         Check(MainWindow.SortApps([sample, small, large], MainWindow.AppOrder.Size, true)

@@ -57,6 +57,7 @@ public partial class MainWindow
 
     private void SettingsLabels()
     {
+        AboutLabels();
         ShowPresets();
         SettingsTitle.Text = T("Settings","Настройки");
         GeneralTitle.Text = T("General","Основные");

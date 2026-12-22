@@ -110,6 +110,15 @@ internal static partial class Program
         Check(isolated && cleanMenu && guidance && aligned,"Settings navigation, grid, photo guidance and quick menu");
         WaitForAnimation();
         Capture(window,"settings");
+        Click(window.OpenAbout);
+        WaitForAnimation();
+        Check(window.AboutPage.IsVisible && !window.SettingsGrid.IsVisible &&
+            window.BuildVersion.Text.Contains(Updates.Current.ToString()) && window.History.Text.Contains("0.5.1"),
+            "About page has version and history");
+        Capture(window, "about");
+        Click(window.BackSettings);
+        WaitForAnimation();
+        Check(window.SettingsGrid.IsVisible && !window.AboutPage.IsVisible, "Return from About");
         if (window.MicaSwitch.IsEnabled)
         {
             window.MicaSwitch.IsChecked = true;

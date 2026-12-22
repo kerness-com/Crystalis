@@ -218,13 +218,17 @@
                     <Setter Property="Margin" Value="0,0,0,14"/>
                 </Style>
             </ScrollViewer.Resources>
+            <Grid>
             <Grid Name="SettingsGrid" Margin="26,22,26,12" MaxWidth="1120">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="18"/><ColumnDefinition Width="3*"/></Grid.ColumnDefinitions>
-                <TextBlock x:Name="SettingsTitle" Grid.ColumnSpan="3" FontSize="26" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,18">
+                    <Button Name="OpenAbout" DockPanel.Dock="Right" Click="ToggleAbout"/>
+                    <TextBlock x:Name="SettingsTitle" FontSize="26" FontWeight="SemiBold"/>
+                </DockPanel>
                     <Border Name="GeneralCard" Grid.Row="1" Style="{StaticResource SettingsCard}">
                         <StackPanel>
                             <TextBlock Name="GeneralTitle" Style="{StaticResource SectionTitle}"/>
@@ -333,6 +337,43 @@
                             <StackPanel Name="PresetList" Margin="0,6,0,0"/>
                         </StackPanel>
                     </Border>
+            </Grid>
+            <StackPanel Name="AboutPage" Visibility="Collapsed" MaxWidth="780" Margin="26,22,26,12">
+                <DockPanel Margin="0,0,0,18">
+                    <Button Name="BackSettings" DockPanel.Dock="Right" Click="ToggleAbout"/>
+                    <TextBlock Name="AboutTitle" FontSize="26" FontWeight="SemiBold"/>
+                </DockPanel>
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <DockPanel>
+                            <Image Width="62" Height="62" Margin="0,0,18,0" Source="/Crystalis;component/Assets/crystalis.png"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="Crystalis" FontWeight="Bold" FontSize="24"/>
+                                <TextBlock Name="BuildVersion" Foreground="{DynamicResource Accent}"/>
+                            </StackPanel>
+                        </DockPanel>
+                        <Border Height="1" Background="{DynamicResource Border}" Margin="0,16"/>
+                        <CheckBox Name="AutoCheck" Style="{StaticResource MotionSwitch}" Click="AutoCheckChanged"/>
+                        <TextBlock Name="UpdateStatus" Margin="0,12,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+                        <WrapPanel Margin="0,10,0,0">
+                            <Button Name="CheckButton" Click="CheckManually" Margin="0,0,10,4"/>
+                            <Button Name="InstallButton" Click="InstallUpdate" Background="{DynamicResource Accent}" Foreground="{DynamicResource Ink}" Visibility="Collapsed" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource SettingsCard}">
+                    <StackPanel>
+                        <TextBlock Name="HistoryTitle" Style="{StaticResource SectionTitle}"/>
+                        <TextBlock Name="History" TextWrapping="Wrap" LineHeight="23"/>
+                        <Border Height="1" Background="{DynamicResource Border}" Margin="0,16"/>
+                        <WrapPanel>
+                            <Button Content="GitHub" Tag="" Click="OpenProject" Margin="0,0,8,4"/>
+                            <Button Name="Releases" Tag="/releases" Click="OpenProject" Margin="0,0,8,4"/>
+                            <Button Name="Issues" Tag="/issues" Click="OpenProject" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
             </Grid>
         </ScrollViewer>
         <Border Name="Footer" Grid.Row="3" Margin="0,12,0,0" BorderBrush="{DynamicResource Border}" BorderThickness="0,1,0,0" Background="{DynamicResource Panel}">

@@ -76,6 +76,12 @@ public partial class MainWindow : Window
         };
         Closing += (_, e) =>
         {
+            if (updateState == UpdateState.Installing)
+            {
+                e.Cancel = true;
+                Notify(Level.Info, T("Downloading and verifying…","Загрузка и проверка…"));
+                return;
+            }
             if (ToTray && tray != null && !quitRequested)
             {
                 e.Cancel = true;
@@ -142,6 +148,7 @@ public partial class MainWindow : Window
     private void Start(object sender, RoutedEventArgs e)
     {
         if (ShowInTaskbar && ToTray) StartTray();
+        if (Application.Current is App) StartUpdates();
         polling.Tick += async (_, _) => { if (!scanningProcesses) await Sample(); };
         UpdatePolling();
         if (Preferences.Theme == "custom" && Themes.PhotoError != null) Notify(Level.Warning, Themes.PhotoError);
@@ -286,7 +293,9 @@ public partial class MainWindow : Window
 
     private async Task Go(int next)
     {
-        if (page == next || busy) return;
+        if (busy) return;
+        if (page == 2 && AboutPage.IsVisible) SetAbout(false);
+        if (page == next) return;
         loading?.Cancel();
         loading = null;
         Dismiss();

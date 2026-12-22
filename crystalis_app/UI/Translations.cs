@@ -12,6 +12,23 @@ Saved themes|Temas guardados|Gespeicherte Designs|Thèmes enregistrés|Temas gua
 Theme name|Nombre del tema|Designname|Nom du thème|Nome do tema|主题名称
 Save|Guardar|Speichern|Enregistrer|Guardar|保存
 Delete theme|Eliminar tema|Design löschen|Supprimer ce thème|Apagar tema|删除主题
+About|Acerca de|Über Crystalis|À propos|Sobre|关于
+What's new|Novedades|Neuerungen|Nouveautés|Novidades|更新日志
+Releases|Versiones|Versionen|Versions|Versões|发布记录
+Report a bug|Informar de un fallo|Fehler melden|Signaler un bug|Reportar um erro|报告问题
+Check GitHub automatically|Buscar en GitHub automáticamente|GitHub automatisch prüfen|Vérifier GitHub automatiquement|Verificar o GitHub automaticamente|自动检查 GitHub
+Check for updates|Buscar actualizaciones|Nach Updates suchen|Rechercher des mises à jour|Procurar atualizações|检查更新
+Download and install|Descargar e instalar|Herunterladen und installieren|Télécharger et installer|Transferir e instalar|下载并安装
+Checking…|Buscando…|Prüfung läuft…|Vérification…|A verificar…|正在检查…
+No newer release found.|No hay versiones nuevas.|Keine neuere Version verfügbar.|Aucune nouvelle version.|Sem versões novas.|没有新版本。
+Downloading and verifying…|Descargando y verificando…|Download und Prüfung…|Téléchargement et vérification…|A transferir e verificar…|正在下载并验证…
+Quit and reopen Crystalis to finish.|Sal y abre Crystalis de nuevo.|Crystalis beenden und neu starten.|Quittez et relancez Crystalis.|Saia e volte a abrir o Crystalis.|请退出并重新打开 Crystalis。
+Update failed. Try again or open Releases.|Error al actualizar. Reintenta o abre Versiones.|Update fehlgeschlagen. Erneut versuchen oder Versionen öffnen.|Échec. Réessayez ou ouvrez Versions.|Erro. Tente de novo ou abra Versões.|更新失败，请重试或查看发布记录。
+Installation requires your confirmation.|La instalación requiere confirmación.|Installation nur mit Bestätigung.|Installation après confirmation.|A instalação requer confirmação.|安装需要确认。
+Replace this copy of Crystalis with|Reemplazar esta copia de Crystalis por|Diese Crystalis-Version ersetzen durch|Remplacer cette version de Crystalis par|Substituir esta versão do Crystalis por|将 Crystalis 替换为
+0.6.0   Saved themes, interface scaling and automatic update checks.|0.6.0   Temas guardados, escala y actualizaciones automáticas.|0.6.0   Eigene Designs, Skalierung und automatische Updateprüfung.|0.6.0   Thèmes enregistrés, échelle et vérification automatique.|0.6.0   Temas guardados, escala e verificação automática.|0.6.0   保存主题、界面缩放和自动检查更新。
+0.5.1   Proportional backgrounds for different window sizes.|0.5.1   Fondos proporcionales.|0.5.1   Proportionale Hintergründe.|0.5.1   Arrière-plans proportionnels.|0.5.1   Fundos proporcionais.|0.5.1   背景按比例缩放。
+0.5.0   Refined Cave artwork and centered tabs.|0.5.0   Cueva renovada y pestañas centradas.|0.5.0   Höhle überarbeitet und Tabs zentriert.|0.5.0   Grotte améliorée et onglets centrés.|0.5.0   Gruta renovada e separadores centrados.|0.5.0   改进洞穴背景和居中的标签页。
 Recommended|Recomendado|Empfohlen|Recommandé|Recomendado|建议尺寸
 Fullscreen|Pantalla completa|Vollbild|Plein écran|Ecrã inteiro|全屏
 My background|Mi fondo|Mein Hintergrund|Mon fond|O meu fundo|自定义背景

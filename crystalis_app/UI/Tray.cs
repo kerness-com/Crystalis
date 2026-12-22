@@ -14,6 +14,7 @@ public partial class MainWindow
 
     private void Quit()
     {
+        if (updateState == UpdateState.Installing) { RestoreWindow(); return; }
         quitRequested = true;
         Close();
     }
