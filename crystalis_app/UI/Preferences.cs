@@ -7,7 +7,8 @@ namespace Crystalis.UI;
 internal static class Preferences
 {
     private const string SettingsKey = @"Software\Crystalis\Crystalis";
-    public static string Theme { get; set; } = "current";
+    internal const string DefaultTheme = "cave";
+    public static string Theme { get; set; } = DefaultTheme;
     internal static int Brightness = 100, Transparency = 35;
     internal static bool Motion = true;
     public static bool Russian { get; set; }
@@ -15,9 +16,9 @@ internal static class Preferences
 
     internal static string ResolveTheme(string name) => name switch
     {
-        "iris" => "violet",
-        "daylight" => "ocean",
-        _ => Themes.All.ContainsKey(name) ? name : "current"
+        "iris" or "violet" or "daylight" or "ocean" => "current",
+        "modern" => DefaultTheme,
+        _ => Themes.All.ContainsKey(name) ? name : DefaultTheme
     };
 
     public static void Load(string subKey = SettingsKey)
@@ -61,20 +62,14 @@ internal static class Themes
     {
         ["cave"] = new("Cave", "#0B1128","#141C38","#1B294A","#253A5C","#40577E","#F1FAFF","#C3D8EF",
             "#92E6FF","#75EFCD","#FFDF52","#FFB3CA","#081B2B","#ACABFF","#100D31") { Secondary = "#B5A4FF" },
-        ["current"] = new("Default", "#0B1120","#121C30","#1B2942","#233451","#344768","#F1F6FF","#BACBE6",
+        ["current"] = new("Moonlight", "#0B1120","#121C30","#1B2942","#233451","#344768","#F1F6FF","#BACBE6",
             "#9FC6FF","#68E3CC","#FFDF52","#FFA7BB","#081931","#FFABBA","#360B1A") { Secondary = "#85AEF3" },
-        ["modern"] = new("Modern", "#101113","#191B1E","#232629","#303338","#43474D","#FAFAFB","#C5CAD0",
-            "#F2F4F7","#85E9C7","#FFDF52","#FFACAC","#141618","#B82A40","#FFFFFF") { Secondary = "#B6C3D6" },
         ["sakura"] = new("Sakura", "#352132","#492C40","#59364E","#673F58","#885370","#FFF5FA","#F4D2E2",
             "#FFB2D4","#A5F2D7","#FFDF52","#FFBDB9","#38142A","#FF90A9","#411328") { Secondary = "#FF93C5" },
         ["molten"] = new("Molten", "#131216","#201D21","#2B2729","#392C2A","#56423D","#FFF4EC","#DAC6BD",
             "#FF9A61","#91E3CD","#FFDF52","#FFA9A7","#301606","#FF997F","#37100D") { Secondary = "#F8BC67" },
-        ["violet"] = new("Violet", "#242045","#322C59","#40376E","#504483","#6B5C9E","#FAF7FF","#E1DAFF",
-            "#D7BFFF","#98F1EA","#FFDF52","#FFBED6","#261449","#FF9FBE","#40142C") { Secondary = "#ECA8FF" },
         ["pine"] = new("Pine Tree", "#112F29","#184135","#20513F","#265B48","#39745D","#F1FFF6","#CBEAD8",
             "#9CF4B4","#89F4E4","#FFDF52","#FFC6B9","#0A3324","#FFA98F","#3D190E") { Secondary = "#E6C788" },
-        ["ocean"] = new("Ocean", "#122942","#193C58","#214C6B","#295878","#426F91","#F2FAFF","#CDE6F9",
-            "#90E4FF","#89F4D9","#FFDF52","#FFC2C8","#062B40","#FFABAD","#3C1424") { Secondary = "#89C7FF" }
     };
     internal static Cave? Cavern {get; private set;}
     public static void Apply(string SettingsKey)

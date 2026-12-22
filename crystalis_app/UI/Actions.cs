@@ -15,8 +15,8 @@ public partial class MainWindow
         if (page == 0 && failed) return;
         var processes = ChosenProcesses.OrderByDescending(p => p.Key.Started).ToArray();
         var apps = ChosenApps.ToArray();
-        string warning = T("Windows will remove these apps. This may affect all users and delete local data or settings. Save your work first. WinGet may open the publisher’s uninstall window.",
-                "Windows удалит выбранные приложения. Это может затронуть всех пользователей, локальные данные и настройки. Сохраните работу. WinGet может открыть окно удаления издателя.");
+        string warning = T("Important! Save your work before continuing. Crystalis may force running apps to close. Unsaved changes will be lost. Uninstalling can delete data and settings for all users. You cannot undo this in Crystalis.",
+                "Важно! Сохраните работу перед удалением. Crystalis может принудительно закрыть выбранные приложения. Несохранённые изменения будут потеряны. Удаление может затронуть данные и настройки всех пользователей. Отменить удаление в Crystalis нельзя.");
         IEnumerable<string> targets = page switch
         {
             0 => processes.Select(p => $"{p.Name}   ·   PID {p.Key.Pid}"),

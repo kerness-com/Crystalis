@@ -16,8 +16,33 @@ internal sealed class ProcessMonitor
         "searchhost", "searchapp", "textinputhost", "applicationframehost", "lockapp", "widgets",
         "widgetservice", "comppkgsrv", "conhost", "defendersessionhelper", "dllhost", "securityhealthsystray",
         "userinit", "shellexperience", "shellhost", "systemsettingsbroker", "backgroundtaskhost",
-        "windowsinternal.composableshell.experiences.textinput.inputapp"
+        "windowsinternal.composableshell.experiences.textinput.inputapp",
+        "PhoneExperienceHost", "StoreDesktopExtension", "Cortana", "SearchUI", "SearchProtocolHost",
+        "SearchFilterHost", "SystemSettings", "CrossDeviceService",
+        "SecurityHealthHost", "WindowsDefender", "nvcontainer", "nvsphelper64"
     };
+
+    private static readonly string[] SystemRoots =
+    [
+        Environment.GetFolderPath(Environment.SpecialFolder.Windows) + "\\",
+        Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData) + @"\Microsoft\Windows Defender\",
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Windows Defender\",
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\Windows Security\",
+        Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86) + @"\Microsoft\EdgeWebView\"
+    ];
+
+    internal static bool SystemImage(string path)
+    {
+        if (Protected.Contains(Path.GetFileNameWithoutExtension(path))) return true;
+        foreach (var root in SystemRoots)
+            if (path.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return true;
+        string[] packages = [@"\WindowsApps\MicrosoftWindows.", @"\WindowsApps\Microsoft.Windows.",
+            @"\WindowsApps\Microsoft.SecHealthUI_", @"\WindowsApps\Microsoft.WidgetsPlatformRuntime_",
+            @"\WindowsApps\MicrosoftWindowsClient.", @"\WindowsApps\Microsoft.StartExperiencesApp_"];
+        foreach (var prefix in packages)
+            if (path.Contains(prefix, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
 
     private readonly SecurityIdentifier? owner;
     private readonly byte[] ownerSid = [];
@@ -110,7 +135,7 @@ internal sealed class ProcessMonitor
                 return true;
             }
             path = new string(current);
-            return !Protected.Contains(Path.GetFileNameWithoutExtension(path));
+            return !SystemImage(path);
         }
         finally { System.Buffers.ArrayPool<char>.Shared.Return(buffer); }
     }

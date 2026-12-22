@@ -172,7 +172,7 @@ public partial class MainWindow : Window
     }
 
     private string ActionName => page switch { 1 => T("Uninstall", "Удалить"), _ => T("Close selected", "Завершить") };
-    private static string ThemeName(string key) => key == "current" ? T("Default", "Основная") :
+    private static string ThemeName(string key) => key == "current" ? T("Moonlight", "Лунная ночь") :
         key == "cave" ? T("Cave","Пещера") : Themes.All[key].Title;
     private static Visibility Show(bool yes) => yes ? Visibility.Visible : Visibility.Collapsed;
 

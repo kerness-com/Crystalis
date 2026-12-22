@@ -45,7 +45,11 @@ internal static partial class Program
             window.Rows.ScrollIntoView(window.Rows.Items[0]);
         }
         Check(window.Ram.Text.Contains('%') && window.Gpu.Text.StartsWith("GPU"), "WPF live meters");
-        Check(!Themes.All.ContainsKey("daylight") && Preferences.ResolveTheme("daylight") == "ocean", "Migrate Daylight to Ocean");
+        Check(Themes.All.Keys.ToHashSet().SetEquals(["cave", "current", "sakura", "molten", "pine"]),
+            "Five available themes");
+        foreach (string old in new[] { "iris", "violet", "daylight", "ocean" })
+            Check(Preferences.ResolveTheme(old) == "current", "Migrate to Moonlight from " + old);
+        Check(Preferences.ResolveTheme("modern") == "cave", "Migrate Modern to Cave");
         foreach (string key in Themes.All.Keys)
         {
             Preferences.Theme = key;
@@ -70,14 +74,11 @@ internal static partial class Program
                 Check(ReferenceEquals(drawing.Children[0], ((DrawingGroup)original.Drawing).Children[0]),
                     "Shares original landscape " + key);
                 var layers = drawing.Children.OfType<DrawingGroup>().ToArray();
-                if (key is "current" or "violet")
+                if (key == "current")
                     Check(layers.Any(g => g.Opacity == 0 && g.Transform is TranslateTransform { HasAnimatedProperties: true }),
                         "Meteor starts hidden " + key);
                 if (key == "pine")
                     Check(layers.Count(g => g.Transform is SkewTransform) >= 10, "Independent tree groups");
-                if (key == "ocean")
-                    Check(layers.Count(g => g.Transform is TransformGroup t && t.Children.OfType<ScaleTransform>().Any()) >= 5,
-                        "Rolling wave layers");
                 if (key == "molten")
                     Check(layers.Count(g => g.Transform is SkewTransform { HasAnimatedProperties: true }) == 1 &&
                         layers.Length >= 7 && layers.Count(g => g.Transform is TranslateTransform && g.HasAnimatedProperties) == layers.Length - 1, "Molten plume and petals animate above static lava");
@@ -119,7 +120,7 @@ internal static partial class Program
             Click((Button)((DockPanel)window.Notice.Child).Children[0]);
         }
         Preferences.Theme = "current";
-        window.Theme.Content = "Default";
+        window.Theme.Content = Themes.All["current"].Title;
         Themes.Apply("current");
         window.RefreshMotion();
         Click(window.Theme);
@@ -248,7 +249,7 @@ internal static partial class Program
             Capture(window, "apps-" + key);
         }
         Themes.Apply("current");
-        window.Theme.Content = "Default";
+        window.Theme.Content = Themes.All["current"].Title;
         Capture(window, "apps");
         var originalTiles = window.Tiles.ItemsSource;
         Click(window.Processes);

@@ -30,7 +30,12 @@ public sealed class LandscapeMotion : IDisposable
         {
             string? layer = GetLayer(drawing);
             if (layer == null) { scene.Children.Add(drawing); continue; }
-            if (layer is "Petals" or "Stars" or "Spray" or "Forest" or "Drops")
+            if (layer == "Petals")
+            {
+                AddPetals(scene, drawing);
+                continue;
+            }
+            if (layer is "Stars" or "Forest" or "Drops")
             {
                 AddFragments(scene, drawing, layer);
                 if (layer == "Stars") AddMeteor(scene);
@@ -39,38 +44,22 @@ public sealed class LandscapeMotion : IDisposable
             var group = new DrawingGroup();
             group.Children.Add(drawing);
             scene.Children.Add(group);
-            var move = new TranslateTransform();
-            group.Transform = move;
             switch (layer)
             {
-                case "Wave": Water(group, 3.3, 0, 820, .045); break;
-                case "Swell": Water(group, 3.9, .19, 820, .054); break;
-                case "Breaker": Water(group, 3.1, .36, 820, .063); break;
-                case "Foam": Water(group, 3.1, .36, 820, .063); break;
-                case "Tide": Water(group, 4.4, .58, 820, .10); break;
-                case "Sun": Drift(move, 0, -21, 19); break;
-                case "Ribbon": Drift(move, 0, 17, 13); break;
-                case "RibbonFront": Drift(move, 0, -13, 16); break;
                 case "Cloud":
                     var plume = new SkewTransform(0, 0, 490, 315);
                     group.Transform = plume;
                     Loop(plume, SkewTransform.AngleXProperty, -7, 3, 9);
                     break;
-                case "Reflection": Drift(move, 28, 1, 6); break;
+                case "Reflection":
+                    var move = new TranslateTransform();
+                    group.Transform = move;
+                    Loop(move, TranslateTransform.XProperty, 0, 28, 6);
+                    Loop(move, TranslateTransform.YProperty, 0, 1, 6);
+                    break;
             }
         }
         return new DrawingImage(scene);
-    }
-
-    // A quarter-cycle offset makes crests roll. Overscan keeps the window edges covered.
-    private void Water(DrawingGroup group, double seconds, double phase, double pivot, double height)
-    {
-        var tilt = new SkewTransform(0, 0, 600, pivot);
-        var scale = new ScaleTransform(1.12, 1, 600, pivot);
-        group.Transform = new TransformGroup { Children = { tilt, scale } };
-        const double angle = 3.8;
-        Loop(tilt, SkewTransform.AngleXProperty, -angle, angle, seconds, phase);
-        Loop(scale, ScaleTransform.ScaleYProperty, 1 - height, 1 + height, seconds, phase + .25);
     }
 
     private void AddMeteor(DrawingGroup scene)
@@ -105,6 +94,43 @@ public sealed class LandscapeMotion : IDisposable
         Play(shift, TranslateTransform.XProperty, x);
         Play(shift, TranslateTransform.YProperty, y);
         Play(meteor, DrawingGroup.OpacityProperty, fade);
+    }
+
+    private void AddPetals(DrawingGroup scene, GeometryDrawing drawing)
+    {
+        // Points on the lower edges of the blossom clusters in Scene.sakura.
+        Point[] branches =
+        [
+            new(367, 353), new(421, 366), new(468, 300), new(519, 272),
+            new(548, 357), new(608, 374), new(666, 355), new(643, 266),
+            new(706, 206), new(774, 216), new(806, 319), new(870, 332),
+            new(916, 215), new(952, 307), new(977, 382), new(1031, 386),
+            new(1077, 313), new(1123, 290)
+        ];
+        var shape = PathGeometry.CreateFromGeometry(drawing.Geometry).Figures[0];
+        var petal = new GeometryDrawing(drawing.Brush, drawing.Pen, new PathGeometry([shape]));
+        petal.Freeze();
+        var start = shape.StartPoint;
+        for (int i = 0; i < branches.Length; i++)
+        {
+            var branch = branches[i];
+            double phase = i * .61803399 % 1;
+            double duration = 8 + i * 7 % 6;
+            var wind = new TranslateTransform();
+            var fall = new TranslateTransform();
+            var group = new DrawingGroup
+            {
+                Children = { petal },
+                Transform = new TransformGroup { Children = {
+                    new TranslateTransform(branch.X - start.X, branch.Y - start.Y), fall, wind
+                } }
+            };
+            scene.Children.Add(group);
+            Loop(fall, TranslateTransform.YProperty, 0, 706 - branch.Y, duration, phase, false);
+            Loop(fall, TranslateTransform.XProperty, 0, -130 - i * 53 % 175, duration, phase, false);
+            Loop(wind, TranslateTransform.XProperty, -13, 13, 1.4 + i * .05, phase);
+            Loop(group, DrawingGroup.OpacityProperty, 0, 1, duration / 2, phase);
+        }
     }
 
     private void AddFragments(DrawingGroup scene, GeometryDrawing drawing, string layer)
@@ -152,26 +178,8 @@ public sealed class LandscapeMotion : IDisposable
                 };
                 Play(jet, TranslateTransform.YProperty, arc);
                 Loop(group, DrawingGroup.OpacityProperty, 0, 1, cycle / 2, phase);
-                continue;
             }
-
-            bool petals = layer == "Petals", spray = layer == "Spray";
-            double duration = (petals ? 13 : 3) * (1 + i * .034);
-            double distance = spray ? -56 : 290;
-            var wind = new TranslateTransform();
-            var travel = new TranslateTransform();
-            group.Transform = new TransformGroup { Children = { travel, wind } };
-            Loop(travel, TranslateTransform.YProperty, -distance / 2, distance / 2, duration, phase, false);
-            Loop(travel, TranslateTransform.XProperty, petals ? 56 : -12, petals ? -56 : 12, duration, phase, false);
-            Loop(wind, TranslateTransform.XProperty, -14, 14, 1.8 + i * .09, phase);
-            Loop(group, DrawingGroup.OpacityProperty, 0, 1, duration / 2, phase);
         }
-    }
-
-    private void Drift(TranslateTransform shift, double x, double y, double seconds)
-    {
-        if (x != 0) Loop(shift, TranslateTransform.XProperty, 0, x, seconds);
-        Loop(shift, TranslateTransform.YProperty, 0, y, seconds);
     }
 
     private void Loop(Animatable target, DependencyProperty property, double from, double to,
@@ -189,10 +197,7 @@ public sealed class LandscapeMotion : IDisposable
     private void Play(Animatable target, DependencyProperty property, AnimationTimeline animation)
     {
         animation.RepeatBehavior = RepeatBehavior.Forever;
-        // Modern's slow sun and ribbons move under two pixels per second.
-        bool slowDrift = animation.Duration.HasTimeSpan && animation.Duration.TimeSpan.TotalSeconds >= 13 &&
-            property == TranslateTransform.YProperty && animation.AutoReverse;
-        Timeline.SetDesiredFrameRate(animation, slowDrift ? 10 : fps);
+        Timeline.SetDesiredFrameRate(animation, fps);
         animation.Freeze();
         target.BeginAnimation(property, animation);
         running.Add((target, property));

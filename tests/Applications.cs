@@ -8,6 +8,12 @@ internal static partial class Program
     {
         string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Fixture");
         var sample = new InstalledApp("unknown", "Fixture", "Test", "", path, "", null, null, PackageKind.Unverified);
+        var installed = sample with { Kind = PackageKind.Msi };
+        string image = Path.Combine(path, "bin", "helper.exe");
+        Check(Removal.OwnsImage(installed, [installed], image) &&
+            !Removal.OwnsImage(installed, [installed], path + @"Extra\helper.exe") &&
+            !Removal.OwnsImage(installed, [installed, sample with { Id = "shared" }], image),
+            "Close only processes in the selected private install folder");
         Check(!Removal.Run(sample).GetAwaiter().GetResult().Removed && !Msi.Matches("unknown", "Fixture", "Test"),
             "Unverified applications and invalid MSI codes refused");
         Check(!Inventory.IsApplication("Shared Runtime") && Inventory.LocalPath(@"\\host\dir") == ""

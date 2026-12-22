@@ -29,14 +29,21 @@ internal static partial class Program
         string key = @"Software\Crystalis.Tests-" + Guid.NewGuid().ToString("N");
         try
         {
-            UI.Preferences.Save("theme", "ocean", key);
+            UI.Preferences.Load(key);
+            Check(UI.Preferences.Theme == "cave" && UI.Preferences.ResolveTheme("unknown") == "cave",
+                "Cave is the first launch and fallback theme");
+            UI.Preferences.Save("theme", "current", key);
+            UI.Preferences.Load(key);
+            Check(UI.Preferences.Theme == "current" && UI.Themes.All["current"].Title == "Moonlight",
+                "Saved former default opens Moonlight");
+            UI.Preferences.Save("theme", "pine", key);
             UI.Preferences.Save("language", "ru", key);
             UI.Preferences.SaveAppearance(key);
             UI.Preferences.Brightness = 30;
             UI.Preferences.Transparency = 0;
             UI.Preferences.Motion = false;
             UI.Preferences.Load(key);
-            Check(UI.Preferences.Theme == "ocean" && UI.Preferences.Russian,
+            Check(UI.Preferences.Theme == "pine" && UI.Preferences.Russian,
                 "Theme and language persist under separate registry names");
             Check(UI.Preferences.Brightness == 100 && UI.Preferences.Transparency == 35 && UI.Preferences.Motion,
                 "Restore appearance preferences");

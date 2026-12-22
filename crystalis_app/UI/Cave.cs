@@ -24,10 +24,10 @@ internal sealed class Cave
         rng = new Random(seed);
         still.ClipGeometry = new RectangleGeometry(new Rect(0, 0, 1200, 820));
         still.Children.Add(Raster(Stone));
-        foreach (var vein in veins)
-            still.Children.Add(new DrawingGroup { Opacity = .72, Children = { vein.Light } });
         mist = Raster(Fog, .4);
         still.Children.Add(mist);
+        foreach (var vein in veins)
+            still.Children.Add(new DrawingGroup { Opacity = .72, Children = { vein.Light } });
         still.Children.Add(Draw(d => Dust(d, 0)));
         still.Freeze();
         Image = new(still);
@@ -170,6 +170,13 @@ internal sealed class Cave
         {
             var center = placement.Transform(new Point(0, -size * .46));
             Aura(g, center, size * 1.32, size * 1.2, hue, 189);
+            // Light scattered through low banks of mist follows the pulse.
+            Aura(g, center, size * 1.85, size * .72, hue, 106);
+            for (int i = 0; i < 5; i++)
+            {
+                var wisp = center + new Vector(R(-.58, .58) * size, R(-.48, .45) * size);
+                Aura(g, wisp, size * R(.75, 1.62), size * R(.08, .23), hue, 74);
+            }
             g.DrawDrawing(bloom);
             g.DrawDrawing(fringe);
             g.DrawDrawing(gems);
@@ -211,12 +218,18 @@ internal sealed class Cave
 
     private void Fog(DrawingContext d)
     {
-        for (int i = 0; i < 94; i++)
+        // Cache the haze below the lights so it obscures distant rock without dulling the facets.
+        for (int i = 0; i < 120; i++)
+        {
+            double x = R(-140, 1340);
+            double y = i < 45 ? R(110, 760) : R(390, 640) + 54 * Math.Sin(x * .009);
+            Aura(d, new(x, y), R(195, 430), R(65, 157), C(0x030415), (byte)R(34, 82));
+        }
+        for (int i = 0; i < 52; i++)
         {
             double x = R(-100, 1300);
-            double y = i < 55 ? R(90, 740) : R(440, 576) + 55 * Math.Cos(x * .008);
-            Aura(d, new(x, y), R(170, 410), R(50, 144),
-                i % 5 == 0 ? C(0x414572) : C(0x030415), (byte)R(12, 37));
+            double y = R(390, 655) + 41 * Math.Sin(x * .013);
+            Aura(d, new(x, y), R(130, 360), R(16, 55), C(0x343356), (byte)R(24, 57));
         }
     }
 
@@ -251,13 +264,13 @@ internal sealed class Cave
             this.host = host;
             var scene = new DrawingGroup { ClipGeometry = cave.still.ClipGeometry };
             scene.Children.Add(cave.still.Children[0]);
+            scene.Children.Add(new DrawingGroup { Transform = drift, Children = { cave.mist } });
             foreach (var vein in cave.veins)
             {
                 var layer = new DrawingGroup { Children = { vein.Light } };
                 lamps.Add(layer);
                 scene.Children.Add(layer);
             }
-            scene.Children.Add(new DrawingGroup { Transform = drift, Children = { cave.mist } });
             scene.Children.Add(dust);
             Image = new(scene);
             timer.Interval = TimeSpan.FromMilliseconds(RenderCapability.Tier == 0 ? 110 : 76);

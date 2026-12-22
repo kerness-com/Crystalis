@@ -2,7 +2,7 @@
 
 [Download for Windows x64](https://github.com/kerness-com/Crystalis/releases/latest) · [Build history](https://github.com/kerness-com/Crystalis/actions/workflows/windows.yml) · [Report a bug](https://github.com/kerness-com/Crystalis/issues/new/choose)
 
-Crystalis shows live CPU, memory and GPU usage, groups processes into trees and helps you manage installed applications. The interface supports English and Russian and includes eight themes.
+Crystalis shows live CPU, memory and GPU usage, groups processes into trees and helps you manage installed applications. The interface supports English and Russian and includes five themes.
 
 ## Run on Windows x64
 
@@ -32,12 +32,14 @@ Use `--profile` to measure process sampling, GPU counters and grouping. Use `--p
 
 ## Cave
 
-The Cave theme generates new crystal formations on each launch. Turn off Animations for a still background. Hiding or minimizing the window pauses the animation.
+Cave is the default on first launch. The other themes are Sakura, Moonlight, Molten and Pine Tree. Saved Modern settings open Cave. Violet and Ocean settings open Moonlight, the former default. Cave generates new crystal formations on each launch. Turn off Animations for a still background. Hiding or minimizing the window pauses the animation.
 
 ## Controls and behavior
 
+Save your work before uninstalling. After confirmation, Crystalis asks matching applications to close and can force them to exit after 1.5 seconds. Unsaved edits can be lost. Processes without a reliable install path or executable match are left to the uninstaller.
+
 - **Ctrl+F** focuses search. **F5** refreshes the current tab. **Escape** clears search or dismisses a warning. Use the stop button to cancel an inventory scan.
-- **Processes** displays accessible processes belonging to the signed-in user in this session. Crystalis excludes itself, critical processes and Windows shell hosts. The arrow reveals descendants. Click a parent to include its entire group, including new children while that group remains selected. Search matches names, paths and PIDs.
+- **Processes** displays accessible processes belonging to the signed-in user in this session. Crystalis excludes itself, critical processes, executables in the Windows directory and known OS hosts. The arrow reveals descendants. Click a parent to include its entire group, including new children while that group remains selected. Search matches names, paths and PIDs.
 - **Select all** covers every eligible item on the current tab, including collapsed and filtered items. **Deselect all** clears that tab. The circular indicator counts individual processes or apps. Sizes use decimal units from B through EB with up to two fractional digits.
 - Click NAME, CPU, GPU or MEMORY to sort process groups. Click again to reverse. Unknown readings stay last. Right-click a row to reveal its file or restart only that process without arguments. Save work before restarting. The theme menu includes live effects, brightness and panel transparency. The process page samples Windows counters and publishes one set of readings per refresh, normally once per second. The header includes the whole system, including processes outside the list. A dash indicates unavailable or warming counters.
 - System CPU uses Windows idle, kernel and user time deltas. Per-process CPU uses changes in process execution time divided by elapsed time and logical processor count. GPU shows the busiest engine after combining activity on each physical engine across the group's processes. The RAM header reports physical memory use. Each row displays its working set in bytes and the bar shows its share of physical memory. Group working sets may count shared pages more than once.

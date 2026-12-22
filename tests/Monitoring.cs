@@ -7,6 +7,9 @@ internal static partial class Program
 {
     private static void Monitoring()
     {
+        Check(ProcessMonitor.SystemImage(Path.Combine(Environment.SystemDirectory, "example.exe")) &&
+            ProcessMonitor.SystemImage(@"C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_1\host.exe") &&
+            !ProcessMonitor.SystemImage(@"C:\WindowsTools\Editor.exe"), "System paths and package boundaries");
         var tree = new ProcessTree();
         ProcessSample Make(int pid, int parent, int time) => new(new(pid, time), parent, "app", "", 10, 1, 2);
         var app = Make(11, 0, 1);
