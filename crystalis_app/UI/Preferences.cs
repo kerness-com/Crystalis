@@ -11,6 +11,7 @@ internal static class Preferences
     public static string Theme { get; set; } = DefaultTheme;
     internal static int Brightness = 100, Transparency = 35;
     internal static bool Motion = true;
+    internal static readonly HashSet<string> Protected = new(StringComparer.OrdinalIgnoreCase);
     public static bool Russian { get; set; }
     public static string T(string english, string russian) => Russian ? russian : english;
 
@@ -31,6 +32,9 @@ internal static class Preferences
             if (settings.GetValue("brightness") is int light) Brightness = Math.Clamp(light, 0, 100);
             if (settings.GetValue("transparency") is int alpha) Transparency = Math.Clamp(alpha, 0, 55);
             Motion = settings.GetValue("motion") is not 0;
+            Protected.Clear();
+            if (settings.GetValue("protected") is string paths)
+                Protected.UnionWith(paths.Split('\n', StringSplitOptions.RemoveEmptyEntries));
             Russian = settings.GetValue("language") as string == "ru";
         }
         catch (Exception ex) when (ex is IOException or System.Security.SecurityException or UnauthorizedAccessException) { }

@@ -40,8 +40,13 @@ internal static class Removal
     {
         if (app.Location.Length == 0 && app.IconPath.Length == 0) return;
         var monitor = new ProcessMonitor();
-        ProcessSample[] Running() => monitor.Sample(default)
-            .Where(p => OwnsImage(app, catalog, p.Path)).ToArray();
+        ProcessSample[] Running()
+        {
+            var matches = monitor.Sample(default).Where(p => OwnsImage(app, catalog, p.Path)).ToArray();
+            if (matches.Any(p => UI.Preferences.Protected.Contains(p.Path)))
+                throw new InvalidOperationException(UI.Preferences.T("Protected process", "Защищённый процесс"));
+            return matches;
+        }
         var targets = Running();
         if (targets.Length == 0) return;
         bool requested = false;

@@ -226,6 +226,7 @@
                 <StackPanel>
                     <TextBlock x:Name="TargetName" Margin="11,6" FontWeight="SemiBold" Foreground="{DynamicResource Text}"/>
                     <Button x:Name="Reveal" Style="{StaticResource Plain}" HorizontalContentAlignment="Left" Click="RevealFile"/>
+                    <Button x:Name="Protect" Style="{StaticResource Plain}" HorizontalContentAlignment="Left" Click="ToggleProtection"/>
                     <Button x:Name="Restart" Style="{StaticResource Plain}" HorizontalContentAlignment="Left" Click="RestartProcess"/>
                 </StackPanel>
             </Border>

@@ -187,7 +187,7 @@ public partial class MainWindow
         int selected = 0;
         foreach (var member in group.Members)
             if (tree.Selected.Contains(member.Key)) selected++;
-        return selected == 0 ? Symbol.None : selected == group.Members.Length ? Symbol.Check : Symbol.Partial;
+        return selected == 0 ? Symbol.None : selected == group.Members.Count(tree.Eligible) ? Symbol.Check : Symbol.Partial;
     }
 
     private void UpdateTicks()
@@ -217,7 +217,7 @@ public partial class MainWindow
                 if (child && !expanded) break;
                 if (!old.TryGetValue(p.Key, out var row) || row.Child != child || row.IconPath != p.Path)
                 {
-                    row = new() { Item = p.Key, Title = p.Name, Child = child, Tip = p.Path, IconPath = p.Path };
+                    row = new() { Item = p.Key, Title = tree.Eligible(p) ? p.Name : "🔒 " + p.Name, Child = child, Tip = p.Path, IconPath = p.Path };
                 }
                 if (!ReferenceEquals(row.Group, group))
                 {

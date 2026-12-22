@@ -26,6 +26,11 @@ internal static partial class Program
         Check(tree.Selected.SetEquals([app.Key]), "Child deselection and exit");
         tree.Update([child, Make(11, 0, 4)]);
         Check(tree.Groups.Length == 2 && tree.Selected.Count == 0 && tree.Expanded.Count == 0, "Reused PID cannot inherit children or state");
+        tree.Protected.Add(@"C:\Demo.exe");
+        tree.Update([app,child with { Path = @"c:\demo.exe" }]);
+        tree.Select(tree.Groups.Single(),true);
+        tree.Update([app,child with { Path = @"c:\demo.exe" },next with { Path = @"C:\DEMO.EXE" }]);
+        Check(tree.EligibleCount == 1 && tree.Selected.SetEquals([app.Key]), "Exclude protected children across snapshots");
         var frame = GpuLoad.Aggregate([("pid_11_luid_a_phys_0_eng_1", 10), ("pid_12_luid_a_phys_0_eng_1", 24),
             ("pid_11_luid_b_phys_0_eng_1", 13)], 3);
         Check(frame.Overall == 34 && frame.Usage(new ProcessGroup(app, [app, child])) == 34 &&

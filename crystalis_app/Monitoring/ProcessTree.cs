@@ -10,6 +10,10 @@ internal record ProcessGroup(ProcessSample Root, ProcessSample[] Members)
 
 internal sealed class ProcessTree
 {
+    public ISet<string> Protected { get; init; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    public bool Eligible(ProcessSample sample) => !Protected.Contains(sample.Path);
+    public int EligibleCount => Groups.Sum(g => g.Members.Count(Eligible));
+
     public ProcessGroup[] Groups { get; private set; } = [];
     public HashSet<ProcessKey> Expanded { get; } = [];
     public HashSet<ProcessKey> Selected { get; } = [];
@@ -21,7 +25,7 @@ internal sealed class ProcessTree
         if (Selected.Count > 0 || Expanded.Count > 0 || includeNew.Count > 0)
         {
             bool Gone(ProcessKey key) => !byPid.TryGetValue(key.Pid, out var current) || current.Key != key;
-            Selected.RemoveWhere(Gone);
+            Selected.RemoveWhere(k => Gone(k) || !Eligible(byPid[k.Pid]));
             Expanded.RemoveWhere(Gone);
             includeNew.RemoveWhere(Gone);
         }
@@ -38,7 +42,7 @@ internal sealed class ProcessTree
         {
             var members = group.Count() == 1 ? [group.Key] :
                 group.OrderBy(p => p.Key != group.Key.Key).ThenBy(p => p.Key.Started).ToArray();
-            if (includeNew.Contains(group.Key.Key)) Selected.UnionWith(members.Select(p => p.Key));
+            if (includeNew.Contains(group.Key.Key)) Selected.UnionWith(members.Where(Eligible).Select(p => p.Key));
             return new ProcessGroup(group.Key, members);
         }).ToArray();
     }
@@ -49,16 +53,16 @@ internal sealed class ProcessTree
         {
             foreach (var process in group.Members)
             {
-                if (value) Selected.Add(process.Key);
+                if (value && Eligible(process)) Selected.Add(process.Key);
                 else Selected.Remove(process.Key);
                 includeNew.Remove(process.Key);
             }
-            if (value) includeNew.Add(group.Root.Key);
+            if (value && group.Members.Any(Eligible)) includeNew.Add(group.Root.Key);
         }
         else
         {
             includeNew.Remove(group.Root.Key);
-            if (value) Selected.Add(child.Key);
+            if (value && Eligible(child)) Selected.Add(child.Key);
             else Selected.Remove(child.Key);
         }
     }

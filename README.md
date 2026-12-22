@@ -22,6 +22,7 @@ Open **Processes** and sort by CPU, GPU, or memory. Expand a row to see which ch
 
 - The top bar shows system-wide usage. The list focuses on accessible processes in your Windows session and filters out protected system processes.
 - Memory is the working set. Adding up a group can count shared pages more than once. GPU usage reflects the busiest engine. A dash means a reading is unavailable or still warming up.
+- Right-click an executable to protect or unprotect it. Crystalis skips protected paths when closing processes, blocks restart and checks for protected targets before uninstall. This does not control Windows or third-party uninstallers.
 - Selecting a parent includes its children, even when collapsed. **Select all** includes eligible items hidden by search. **Close selected** ends processes immediately, so save your work first.
 
 ## Uninstall apps and check for leftovers

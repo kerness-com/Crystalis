@@ -18,7 +18,7 @@ public partial class MainWindow : Window
     private readonly CancellationTokenSource lifetime = new();
     private readonly Lazy<ProcessMonitor> processMonitor = new();
     private ProcessMonitor monitor => processMonitor.Value;
-    private readonly ProcessTree tree = new();
+    private readonly ProcessTree tree = new() { Protected = Preferences.Protected };
     private readonly Icons icons = new();
     private readonly ObservableCollection<ItemRow> rows = [];
     private readonly HashSet<string> checkedApps = [];

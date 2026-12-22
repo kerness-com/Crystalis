@@ -15,7 +15,7 @@ public partial class MainWindow
         query.Length == 0 || first.Contains(query, StringComparison.OrdinalIgnoreCase) ||
         second.Contains(query, StringComparison.OrdinalIgnoreCase) || third.Contains(query, StringComparison.OrdinalIgnoreCase);
     private IEnumerable<InstalledApp> ChosenApps => (catalog?.Apps ?? []).Where(a => a.CanRemove && checkedApps.Contains(a.Id));
-    private IEnumerable<ProcessSample> ChosenProcesses => tree.Groups.SelectMany(g => g.Members).Where(m => tree.Selected.Contains(m.Key));
+    private IEnumerable<ProcessSample> ChosenProcesses => tree.Groups.SelectMany(g => g.Members).Where(m => tree.Eligible(m) && tree.Selected.Contains(m.Key));
 
     // Keep only the current inventory. A refresh or language change invalidates the card labels.
     private Catalog? tileCatalog;
@@ -67,7 +67,7 @@ public partial class MainWindow
             if (selectionOnly) UpdateTicks();
             else ProcessRows();
             visible = rows.Count;
-            total = tree.Groups.Sum(g => g.Members.Length);
+            total = tree.EligibleCount;
             chosen = tree.Selected.Count;
             Summary.Text = T("Selected memory", "Занято памяти") + "   " + Bytes(chosen == 0 ? 0 : ChosenProcesses.Sum(p => p.Memory));
         }
@@ -134,7 +134,7 @@ public partial class MainWindow
         if (!All.IsEnabled) return;
         if (page == 0)
         {
-            if (tree.Selected.Count == tree.Groups.Sum(g => g.Members.Length)) tree.Clear();
+            if (tree.Selected.Count == tree.EligibleCount) tree.Clear();
             else foreach (var group in tree.Groups) tree.Select(group, true);
         }
         else if (page == 1 && catalog != null)
