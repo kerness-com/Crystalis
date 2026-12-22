@@ -1,8 +1,15 @@
 # Crystalis
 
-Run **dist\Crystalis.exe** or **start.bat** on 64-bit Windows. The self-contained build includes .NET 8. For faster startup on machines with the x64 .NET 8 Desktop Runtime, start.bat prefers dist\Fast\Crystalis.exe. Keep its adjacent files together. The standalone dist\Crystalis.exe still works without any installed runtime. Administrator access is no longer required at startup. Some machine-wide operations require additional Windows permissions.
+[Download for Windows x64](https://github.com/kerness-com/Crystalis/releases/latest) · [Build history](https://github.com/kerness-com/Crystalis/actions/workflows/windows.yml) · [Report a bug](https://github.com/kerness-com/Crystalis/issues/new/choose)
 
-The WPF application lives in the original **crystalis_app** directory. It reads the existing **theme** and **language** values from **HKCU\Software\Crystalis\Crystalis**. Choose Default, Modern, Sakura, Molten, Violet, Pine Tree or Ocean. Former Iris and Daylight preferences map to Violet and Ocean respectively. Unavailable themes fall back to Default. Click the language code to switch between English and Russian. Windows supplies localized package names and error messages.
+Crystalis shows live CPU, memory and GPU usage, groups processes into trees and helps you manage installed applications. The interface supports English and Russian and includes seven themes.
+
+## Run on Windows x64
+
+- **Crystalis.exe** runs on its own and includes the .NET runtime.
+- **Crystalis-Fast-win-x64.zip** requires the .NET 8 Desktop Runtime (x64). Extract the entire archive and run Crystalis.exe from the extracted folder.
+
+Some machine-wide operations require additional Windows permissions.
 
 ## Build and verify
 
@@ -19,7 +26,7 @@ dotnet run --project crystalis_app
 
 The console test runner exits nonzero on failure. Run it in an interactive Windows session. It uses temporary filesystem fixtures, a disposable child process, live read-only monitoring and inventory, and off-screen WPF windows. It exercises a real ten-second delay. It does not remove installed software or change user preferences. Windows PowerShell is used for Store inventory.
 
-**build.bat** publishes under **dist\publish** and updates **dist\Crystalis.exe**. Re-run it after editing sources to refresh the packaged copy. Python is no longer required for building or running the app. Point old Python shortcuts to **start.bat** or **dist\Crystalis.exe**. The previous executable remains in **legacy\dist**.
+**build.bat** publishes under **dist\publish** and updates **dist\Crystalis.exe**. Re-run it after editing sources to refresh the packaged copy. After building, run **start.bat** to select the available build.
 
 Use `--profile` to measure process sampling, GPU counters and grouping. Use `--profile-ui` for selection, GPU sorting and reopening Apps in an off-screen window. Compare runs with similar item counts. UI timings include WPF layout but exclude frame presentation. Allocation counts cover the measuring thread only.
 
@@ -48,7 +55,3 @@ The Rust sampler enumerates processes and reads their token owner, CPU times and
 | Sampling and identity | native/snapshot.rs, native/metrics.rs, Monitoring/ProcessMonitor.cs, Monitoring/ProcessTree.cs, Monitoring/SystemLoad.cs |
 | Inventory and removal | Applications/Inventory.cs, Applications/Msi.cs, Applications/Store.cs, Applications/DesktopPackage.cs, Applications/Removal.cs |
 | Verification | tests/Profile.cs, tests/Program.cs, tests/Monitoring.cs, tests/Applications.cs, tests/Interface.cs |
-
-
-
-
